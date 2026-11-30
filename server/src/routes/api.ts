@@ -934,7 +934,11 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
         let templateKey = templateObj?.key;
         if (!templateKey) {
           const lowerKey = String(j?.idempotency_key || '').toLowerCase();
-          if (lowerKey.includes('broadcast') || lowerKey.includes('post_live') || lowerKey.includes('quickpost') || lowerKey.includes('socialpost')) {
+          if (lowerKey.includes('gap_whatsapp_broadcast_success') || (lowerKey.includes('whatsapp') && lowerKey.includes('success'))) {
+            templateKey = 'broadcast_success';
+          } else if (lowerKey.includes('gap_whatsapp_broadcast_failed') || (lowerKey.includes('whatsapp') && lowerKey.includes('fail'))) {
+            templateKey = 'broadcast_failed';
+          } else if (lowerKey.includes('broadcast') || lowerKey.includes('post_live') || lowerKey.includes('quickpost') || lowerKey.includes('socialpost')) {
             templateKey = 'broadcast_notification';
           } else if (lowerKey.includes('account_connected') || lowerKey.includes('social_account')) {
             templateKey = 'account_connected';

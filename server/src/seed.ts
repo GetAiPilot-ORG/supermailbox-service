@@ -780,7 +780,7 @@ const DEMO_TEMPLATES = [
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    WhatsApp Campaign Festive Community Launch was successfully published to 4,850 contacts.
+    WhatsApp Campaign {{campaign_name}} was successfully dispatched.
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
@@ -825,7 +825,7 @@ const DEMO_TEMPLATES = [
                       Broadcast Successfully Sent! 🚀
                     </h1>
                     <p style="margin: 0; font-size: 13.5px; color: #ccfbf1; line-height: 1.5; max-width: 460px;">
-                      Your WhatsApp campaign <strong>Festive Community Launch</strong> was delivered to all target recipients.
+                      Hey {{name}}, your WhatsApp broadcast campaign <strong>{{campaign_name}}</strong> has been dispatched and delivered.
                     </p>
                   </td>
                 </tr>
@@ -843,12 +843,12 @@ const DEMO_TEMPLATES = [
                 
   <tr>
     <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Campaign Name</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Festive Community Launch</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">{{campaign_name}}</td>
   </tr>
                 
   <tr>
     <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Target Audience</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">4,850 contacts</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Target Audience</td>
   </tr>
                 
   <tr>
@@ -875,12 +875,12 @@ const DEMO_TEMPLATES = [
                 <tr>
                   <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
                     <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase;">Sent</div>
-                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">4,850</div>
+                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">{{sent_count}}</div>
                   </td>
                   <td width="5%">&nbsp;</td>
                   <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
                     <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase;">Delivered</div>
-                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">4,812</div>
+                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">{{delivered_count}}</div>
                   </td>
                   <td width="5%">&nbsp;</td>
                   <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
@@ -944,7 +944,7 @@ const DEMO_TEMPLATES = [
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    Alert: WhatsApp Campaign Weekend Flash Sale Blast paused due to an access token exception.
+    Alert: WhatsApp Campaign {{campaign_name}} paused due to an access token exception.
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr>
@@ -989,7 +989,7 @@ const DEMO_TEMPLATES = [
                       Broadcast Execution Failed ⚠️
                     </h1>
                     <p style="margin: 0; font-size: 13.5px; color: #fecaca; line-height: 1.5; max-width: 460px;">
-                      Campaign <strong>Weekend Flash Sale Blast</strong> encountered a provider issue during execution and paused.
+                      Campaign <strong>{{campaign_name}}</strong> encountered a provider issue during execution and paused.
                     </p>
                   </td>
                 </tr>
@@ -1013,7 +1013,7 @@ const DEMO_TEMPLATES = [
                 
   <tr>
     <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Campaign Name</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Weekend Flash Sale Blast</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">{{campaign_name}}</td>
   </tr>
                 
   <tr>

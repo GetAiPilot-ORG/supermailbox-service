@@ -343,14 +343,111 @@ export async function renderTemplate(
         <p style="font-size: 13px; opacity: 0.9;">Code valid for 10 minutes. Do not share this code.</p>
       </div>
     `;
-  } else if (k.includes('wap_broadcast') || k.includes('socialpilot_whatsapp') || k.includes('gap_whatsapp_broadcast')) {
-    finalSubject = 'New Social Broadcast Published: {{campaign_name}}';
+  } else if (
+    k === 'broadcast_success' ||
+    k === 'gap_whatsapp_broadcast_success' ||
+    k.includes('wap_broadcast') ||
+    k.includes('gap_whatsapp_broadcast')
+  ) {
+    finalSubject = 'WhatsApp Campaign Published: {{campaign_name}} 🚀';
     finalHtml = `
-      <div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto; background: #0f2027; color: #ffffff; padding: 24px; border-radius: 16px; border: 1px solid #25d366;">
-        <h3 style="margin-top: 0; color: #25d366;">📢 SocialPilot WhatsApp Notification</h3>
-        <p>Hey ${name}, your social broadcast campaign <strong>{{campaign_name}}</strong> is now published across channels!</p>
-        <div style="background: rgba(37, 211, 102, 0.1); border-left: 4px solid #25d366; padding: 12px; margin: 16px 0;">
-          <p style="margin: 0; font-size: 14px;">Total WhatsApp Audience Reached: <strong>{{audience_count}}</strong></p>
+      <div style="font-family: 'Outfit', -apple-system, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px 16px;">
+        <div style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
+          <div style="padding: 20px 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
+              <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
+            </div>
+            <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">✓ DELIVERED</span>
+          </div>
+          <div style="padding: 24px 28px 32px 28px;">
+            <div style="background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #10b981 100%); border-radius: 14px; padding: 26px 24px; color: #ffffff; margin-bottom: 24px;">
+              <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em;">WHATSAPP BROADCAST</span>
+              <h1 style="font-size: 22px; font-weight: 800; line-height: 1.3; margin: 8px 0; color: #ffffff; letter-spacing: -0.3px;">Broadcast Successfully Sent! 🚀</h1>
+              <p style="margin: 0; font-size: 14px; color: #ccfbf1; line-height: 1.5;">Hey ${name}, your WhatsApp broadcast campaign <strong>{{campaign_name}}</strong> has been dispatched and delivered.</p>
+            </div>
+            <h3 style="font-weight: 700; color: #0f172a; font-size: 14px; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.04em;">Campaign Dispatch Summary:</h3>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 28px;">
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Campaign Name</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><strong style="color: #0f172a;">{{campaign_name}}</strong></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Triggered By</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 600; border-bottom: 1px solid #f1f5f9; text-align: right;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Delivery Channel</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 600; border-bottom: 1px solid #f1f5f9; text-align: right;">WhatsApp Business Cloud API</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #64748b; font-weight: 500; border-bottom: none;">Dispatch Status</td>
+                <td align="right" style="padding: 12px 16px; font-size: 13.5px; color: #059669; font-weight: 700; border-bottom: none; text-align: right;">✓ Completed & Dispatched</td>
+              </tr>
+            </table>
+            <div style="text-align: center; margin-bottom: 28px;">
+              <a href="https://wb.getaipilot.in/broadcasts" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35); text-align: center;">
+                View Live Campaign Analytics &rarr;
+              </a>
+            </div>
+            <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 12.5px; color: #94a3b8; line-height: 1.5;">
+              GetAiPilot &bull; GAP-WhatsApp Pilot<br />
+              &copy; 2026 GetAiPilot Inc. All rights reserved.
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (
+    k === 'broadcast_failed' ||
+    k === 'gap_whatsapp_broadcast_failed'
+  ) {
+    finalSubject = '⚠️ Alert: WhatsApp Broadcast Failed: {{campaign_name}}';
+    finalHtml = `
+      <div style="font-family: 'Outfit', -apple-system, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 24px 16px;">
+        <div style="background: #ffffff; border-radius: 16px; border: 1px solid #fecaca; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
+          <div style="padding: 20px 24px; border-bottom: 1px solid #fee2e2; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
+              <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
+            </div>
+            <span style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">⚠️ ATTENTION REQUIRED</span>
+          </div>
+          <div style="padding: 24px 28px 32px 28px;">
+            <div style="background: linear-gradient(135deg, #450a0a 0%, #991b1b 50%, #dc2626 100%); border-radius: 14px; padding: 26px 24px; color: #ffffff; margin-bottom: 24px;">
+              <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em;">DELIVERY ALERT</span>
+              <h1 style="font-size: 22px; font-weight: 800; line-height: 1.3; margin: 8px 0; color: #ffffff; letter-spacing: -0.3px;">Broadcast Execution Failed ⚠️</h1>
+              <p style="margin: 0; font-size: 14px; color: #fecaca; line-height: 1.5;">Hey ${name}, your WhatsApp campaign <strong>{{campaign_name}}</strong> encountered an issue during execution and paused.</p>
+            </div>
+            <h3 style="font-weight: 700; color: #0f172a; font-size: 14px; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.04em;">Issue Details:</h3>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #fef2f2; border: 1px solid #fee2e2; border-radius: 12px; margin-bottom: 28px;">
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #7f1d1d; font-weight: 500; border-bottom: 1px solid #fecaca;">Campaign Name</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #fecaca; text-align: right;"><strong style="color: #0f172a;">{{campaign_name}}</strong></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #7f1d1d; font-weight: 500; border-bottom: 1px solid #fecaca;">Triggered By</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 600; border-bottom: 1px solid #fecaca; text-align: right;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #7f1d1d; font-weight: 500; border-bottom: 1px solid #fecaca;">Delivery Channel</td>
+                <td align="right" style="padding: 12px 16px; font-size: 14px; color: #0f172a; font-weight: 600; border-bottom: 1px solid #fecaca; text-align: right;">WhatsApp Business Cloud API</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px; font-size: 13.5px; color: #7f1d1d; font-weight: 500; border-bottom: none;">Status</td>
+                <td align="right" style="padding: 12px 16px; font-size: 13.5px; color: #dc2626; font-weight: 700; border-bottom: none; text-align: right;">⚠️ Execution Paused</td>
+              </tr>
+            </table>
+            <div style="text-align: center; margin-bottom: 28px;">
+              <a href="https://wb.getaipilot.in/broadcasts" style="display: inline-block; background: #dc2626; color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 13px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35); text-align: center;">
+                Check WhatsApp Logs & Resume &rarr;
+              </a>
+            </div>
+            <div style="border-top: 1px solid #fee2e2; padding-top: 20px; text-align: center; font-size: 12.5px; color: #94a3b8; line-height: 1.5;">
+              GetAiPilot &bull; GAP-WhatsApp Pilot<br />
+              &copy; 2026 GetAiPilot Inc. All rights reserved.
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -1249,8 +1346,28 @@ function withDefaultTemplateVariables(variables: Record<string, any>): Record<st
     variables.security_code ||
     variables.code;
 
+  const name =
+    variables.name ||
+    variables.full_name ||
+    variables.fullName ||
+    variables.firstName ||
+    variables.first_name ||
+    (variables.email ? String(variables.email).split('@')[0] : 'there');
+
+  const campaignName =
+    variables.campaign_name ||
+    variables.campaignName ||
+    variables.campaign ||
+    variables.title ||
+    'Broadcast Campaign';
+
   return {
     ...variables,
+    name,
+    full_name: name,
+    fullName: name,
+    campaign_name: campaignName,
+    campaignName,
     Token: otpToken,
     token: otpToken,
     otp: otpToken,
