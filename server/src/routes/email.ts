@@ -8,6 +8,12 @@ import { supabase } from '../supabase.js';
 import { checkSuppression } from '../services/suppression.js';
 import { renderTemplate } from '../services/templates.js';
 import {
+  normalizeProductCode,
+  resolveProductDisplayName,
+  resolveProductFromTemplate,
+  resolveSenderName,
+} from '../services/productBranding.js';
+import {
   generateSupabaseAuthLink,
   generateSupabaseVerificationLink,
   isSupabaseAuthLinkConfigured,
@@ -17,11 +23,6 @@ import {
 
 // Live campaign registry (backed by Supabase)
 export const broadcastCampaigns: any[] = [];
-
-const toTitle = (value: string) =>
-  value
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
 
 export async function registerEmailRoutes(fastify: FastifyInstance) {
   fastify.get('/v1/mailer/config', async (_request, reply) => {
@@ -407,7 +408,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
     const authValid = await verifyApiKeyAuth(request, reply, 'email:transactional');
     if (!authValid) return;
 
-    const { to, templateKey, idempotencyKey, variables: rawBodyVars, productCode, subject: bodySubject, html: bodyHtml } = (request.body as any) || {};
+    const { to, templateKey, idempotencyKey, variables: rawBodyVars, productCode, fromName: bodyFromName, subject: bodySubject, html: bodyHtml } = (request.body as any) || {};
     if (!to) {
       return reply.status(400).send({ success: false, error: 'Recipient email "to" is required' });
     }
@@ -457,15 +458,18 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
     let effectiveTemplateKey = templateKey || 'transactional_default';
     const reqKeyLower = String(effectiveTemplateKey).toLowerCase();
+    const preliminaryProductCode =
+      normalizeProductCode(productCode || rawVars.productCode) || resolveProductFromTemplate(effectiveTemplateKey);
+    const isLikeItOut = preliminaryProductCode === 'likeitout';
 
     // Map common OTP & Magic link keys directly to getaipilot_confirm_email_otp or getaipilot_magic_link_otp
-    if (
+    if (!isLikeItOut && (
       reqKeyLower === 'confirm_email_otp' ||
       reqKeyLower === 'getaipilot_confirm_email_otp' ||
       reqKeyLower === 'signup_otp'
-    ) {
+    )) {
       effectiveTemplateKey = 'getaipilot_confirm_email_otp';
-    } else if (
+    } else if (!isLikeItOut && (
       reqKeyLower === 'otp' ||
       reqKeyLower === 'otp_login' ||
       reqKeyLower === 'magic_link' ||
@@ -475,12 +479,13 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       reqKeyLower === 'getaipilot_otp' ||
       reqKeyLower === 'auth_otp' ||
       reqKeyLower === 'login_otp'
-    ) {
+    )) {
       effectiveTemplateKey = 'getaipilot_magic_link_otp';
     }
 
     // If template is verification/signup confirmation, check if recipient is from mobile via Supabase metadata
     if (
+      !isLikeItOut &&
       !isMobileDevice &&
       to &&
       (reqKeyLower.includes('confirm_email') ||
@@ -519,6 +524,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
     // When client is verified as mobile Platform.OS (ios/android), automatically use the Confirm Email OTP template
     if (
+      !isLikeItOut &&
       isMobileDevice &&
       (reqKeyLower.includes('confirm_email') ||
         reqKeyLower.includes('verify_account') ||
@@ -542,6 +548,9 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       variables?.confirmationUrl ||
       variables?.verify_url ||
       variables?.verifyUrl ||
+      variables?.verification_url ||
+      variables?.action_url ||
+      variables?.actionUrl ||
       variables?.login_url ||
       variables?.login_link ||
       variables?.magic_link ||
@@ -558,7 +567,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       variables?.security_code ||
       null;
 
-      if ((!authLink || !authOtp) && shouldGenerateSupabaseAuthLink(effectiveTemplateKey, variables?.campaign_name || variables?.subject)) {
+      if (!isLikeItOut && (!authLink || !authOtp) && shouldGenerateSupabaseAuthLink(effectiveTemplateKey, variables?.campaign_name || variables?.subject)) {
         if (isSupabaseAuthLinkConfigured()) {
           const genRes = await generateSupabaseAuthLink(to, variables?.full_name || variables?.userName, {
             templateKey: effectiveTemplateKey,
@@ -600,25 +609,13 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         } : {})
       };
 
-      let resolvedProductCode = productCode || resolvedVariables?.productCode;
-      if (!resolvedProductCode) {
-        const tk = String(templateKey || '').toLowerCase();
-        if (tk.includes('whatsapp') || tk.includes('wap_') || tk === 'broadcast_success') {
-          resolvedProductCode = 'gap_whatsapp';
-        } else if (
-          tk.includes('getaipilot') ||
-          tk.includes('review') ||
-          tk.includes('waitlist') ||
-          tk.includes('newsletter') ||
-          tk.includes('password_reset') ||
-          tk.includes('verification') ||
-          tk.includes('auth_email')
-        ) {
-          resolvedProductCode = 'getaipilot';
-        } else {
-          resolvedProductCode = 'socialpilot';
-        }
-      }
+      const resolvedProductCode =
+        normalizeProductCode(productCode || resolvedVariables?.productCode) ||
+        resolveProductFromTemplate(effectiveTemplateKey);
+      const resolvedFromName = resolveSenderName(
+        resolvedProductCode,
+        bodyFromName || resolvedVariables?.fromName || resolvedVariables?.senderName,
+      );
       const finalIdempotencyKey = idempotencyKey || `[${resolvedProductCode}]_${to}_${Date.now()}`;
       let dbEmailJobId = finalIdempotencyKey;
       let jobId = `tx_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -644,7 +641,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         }
 
         const normalizedEmail = String(to).toLowerCase().trim();
-        const productName = resolvedVariables?.productName || toTitle(resolvedProductCode);
+        const productName = resolvedVariables?.productName || resolveProductDisplayName(resolvedProductCode);
 
         const { data: productRow } = await supabase
           .from('products')
@@ -837,6 +834,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
           recipientName: resolvedVariables?.full_name || resolvedVariables?.userName || to.split('@')[0],
           templateKey: effectiveTemplateKey,
           productCode: resolvedProductCode,
+          fromName: resolvedFromName,
           variables: resolvedVariables || {}
         });
         queuedToBullMQ = true;
@@ -844,7 +842,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       } catch (err) {
         fastify.log.warn(`[Transactional Engine] BullMQ offline, falling back to direct send for ${to}`);
         const { subject, html } = await renderTemplate(effectiveTemplateKey, resolvedVariables || {});
-        const sendResult = await sendEmail({ to, subject, html });
+        const sendResult = await sendEmail({ to, subject, html, fromName: resolvedFromName });
         if (dbEmailJobId && dbEmailJobId !== finalIdempotencyKey) {
           await supabase
             .from('email_jobs')
