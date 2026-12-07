@@ -7,18 +7,31 @@ import {
   compileTemplateById,
   createBlankTemplate,
   duplicateTemplate,
+  getCategoryGroupsWithDefaults,
   getTemplate,
   listGalleryTemplates,
   listTemplateVersions,
   listTemplates,
   restoreTemplateVersion,
+  setDefaultTemplateForCategory,
   softDeleteTemplate,
   updateTemplate,
 } from '../services/emailTemplateRepository.js';
+import {
+  generateSupabaseAuthLink,
+  isSupabaseAuthLinkConfigured,
+  shouldGenerateSupabaseAuthLink
+} from '../services/authLinks.js';
 
 const testSendHits = new Map<string, number[]>();
 
 export async function registerTemplateRoutes(fastify: FastifyInstance) {
+  fastify.get('/v1/templates/categories', async (_request, reply) => safe(reply, () => getCategoryGroupsWithDefaults()));
+  fastify.post('/v1/templates/categories/:categoryId/set-default', async (request: FastifyRequest<{ Params: { categoryId: string }; Body: { templateId?: string; templateKey?: string } }>, reply) => {
+    const templateIdentifier = request.body?.templateId || request.body?.templateKey;
+    if (!templateIdentifier) throw statusError('templateId or templateKey is required.', 400);
+    return safe(reply, () => setDefaultTemplateForCategory(request.params.categoryId, templateIdentifier));
+  });
   fastify.get('/v1/templates/manager', async (request, reply) => safe(reply, () => listTemplates((request.query as any) || {})));
   fastify.get('/v1/templates/gallery', async (request, reply) => safe(reply, () => listGalleryTemplates((request.query as any) || {})));
   fastify.post('/v1/templates/blank', async (request: FastifyRequest<{ Body: { name?: string } }>, reply) => safe(reply, () => createBlankTemplate(request.body?.name)));
@@ -73,12 +86,31 @@ export async function registerTemplateRoutes(fastify: FastifyInstance) {
     const compiled = await compileTemplateById(request.params.id);
     const critical = compiled.quality.filter((issue) => issue.level === 'error');
     if (critical.length > 0) throw statusError(critical[0].message, 400);
-    const sampleData = request.body.sampleData || {};
-    const resolvedSubject = applyMergeTags(request.body.subject || `[TEST] ${template.subject || template.name}`, sampleData);
+
+    let sampleData: Record<string, string> = { ...(request.body.sampleData || {}) };
+    if (!sampleData.ConfirmationURL && shouldGenerateSupabaseAuthLink(template.key, template.name) && isSupabaseAuthLinkConfigured()) {
+      const generated = await generateSupabaseAuthLink(email, email.split('@')[0], {
+        templateKey: template.key,
+        campaignName: template.name
+      });
+      if (generated.url) {
+        sampleData = {
+          ...sampleData,
+          ConfirmationURL: generated.url,
+          confirmation_url: generated.url,
+          login_url: generated.url,
+          magic_link: generated.url,
+          onboarding_url: generated.url,
+          action_url: generated.url
+        };
+      }
+    }
+
+    const marker = '<div style="padding:8px 12px;background:#fff7ed;color:#9a3412;text-align:center;font:12px Arial">Test email from SuperMailBox</div>';
     const result = await sendEmail({
       to: email,
-      subject: resolvedSubject,
-      html: applyMergeTags(compiled.html, sampleData),
+      subject: request.body.subject || `[TEST] ${template.subject || template.name}`,
+      html: marker + applyMergeTags(compiled.html, sampleData),
       fromName: 'SuperMailBox Test',
     });
     return result;

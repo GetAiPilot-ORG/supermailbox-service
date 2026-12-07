@@ -4,6 +4,7 @@ import type { CampaignJobPayload } from '../types.js';
 import { checkSuppression } from '../services/suppression.js';
 import { renderTemplate } from '../services/templates.js';
 import { sendEmail } from '../providers/mailer.js';
+import { resolveSenderName } from '../services/productBranding.js';
 import { supabase } from '../supabase.js';
 import { broadcastCampaigns } from '../routes/email.js';
 
@@ -56,7 +57,7 @@ async function processEmailJob(job: any, workerLabel: string) {
     to: recipientEmail,
     subject: rendered.subject,
     html: rendered.html,
-    fromName: productCode ? `${productCode.toUpperCase()} Team` : 'GetAIPilot Team'
+    fromName: resolveSenderName(productCode, job.data.fromName)
   });
 
   // 5. Update email_jobs and insert email_events
@@ -78,8 +79,11 @@ async function processEmailJob(job: any, workerLabel: string) {
       event_data: {
         provider: sendResult.provider,
         messageId: sendResult.messageId,
+        subject: rendered.subject,
+        html: rendered.html,
         previewUrl: sendResult.previewUrl || null,
-        error: sendResult.error || null
+        error: sendResult.error || null,
+        variables: variables || {}
       }
     });
   }

@@ -4,12 +4,15 @@ import { campaignQueue, transactionalQueue } from '../queues/campaignQueue.js';
 import { addResponsiveEmailFixes } from '../services/responsiveEmail.js';
 import { fetchGetAiPilotUsers } from '../services/getaipilotUsers.js';
 import { addSuppression, removeSuppression } from '../services/suppression.js';
+import { renderTemplate } from '../services/templates.js';
+import { resolveProductDisplayName, resolveSenderName } from '../services/productBranding.js';
 
 const normalizeProjectCode = (value?: string | null) => {
   if (!value) return 'unknown';
   const val = value.trim().toLowerCase();
   if (!val) return 'unknown';
   if (val === 'socialpilot' || val === 'quickpost') return 'socialpilot';
+  if (val === 'likeitout' || val === 'like_it_out' || val === 'like it out') return 'likeitout';
   if (val === 'gap_whatsapp' || val === 'gap whatsapp' || val === 'whatsapp') return 'GAP_WHATSAPP';
   if (val === 'getaipilot' || val.includes('getaipilot')) return 'getaipilot';
   return value.trim();
@@ -35,8 +38,9 @@ const extractProjectFromIdempotencyKey = (idempotencyKey?: string | null) => {
   if (bracketMatch?.[1]) return normalizeProjectCode(bracketMatch[1]);
   const lower = idempotencyKey.toLowerCase();
   if (lower.includes('socialpilot') || lower.includes('quickpost')) return 'socialpilot';
+  if (lower.includes('likeitout') || lower.includes('like_it_out')) return 'likeitout';
   if (lower.includes('gap_whatsapp') || lower.includes('whatsapp') || lower.includes('wap')) return 'GAP_WHATSAPP';
-  if (lower.includes('getaipilot')) return 'getaipilot';
+  if (lower.includes('getaipilot') || lower.startsWith('tx_gap') || lower.includes('_gap_')) return 'getaipilot';
   return 'unknown';
 };
 
@@ -775,24 +779,29 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
         }
       ];
 
-// ... inside stats route
-      const cActive = await campaignQueue.getJobs(['active']);
-      const cWaiting = await campaignQueue.getJobs(['waiting']);
-      const cDelayed = await campaignQueue.getJobs(['delayed']);
-      const cFailed = await campaignQueue.getFailed(0, 10);
-      
-      const allQJobs = [...cActive, ...cWaiting, ...cDelayed, ...cFailed];
-      
-      const queueJobs = await Promise.all(allQJobs.map(async j => ({
-        id: j.id || `job_${Math.random()}`,
-        status: await j.getState(),
-        recipient: j.data.recipientEmail || 'unknown@recipient.com',
-        templateKey: j.data.templateKey || 'unknown',
-        attempts: j.attemptsMade || 0,
-        timestamp: new Date(j.timestamp || Date.now()).toLocaleTimeString(),
-        error: j.failedReason,
-        payload: j.data.variables || {}
-      })));
+      let queueJobs: any[] = [];
+      try {
+        const cActive = await campaignQueue.getJobs(['active']);
+        const cWaiting = await campaignQueue.getJobs(['waiting']);
+        const cDelayed = await campaignQueue.getJobs(['delayed']);
+        const cFailed = await campaignQueue.getFailed(0, 10);
+        
+        const allQJobs = [...cActive, ...cWaiting, ...cDelayed, ...cFailed];
+        
+        queueJobs = await Promise.all(allQJobs.map(async j => ({
+          id: j.id || `job_${Math.random()}`,
+          status: await j.getState(),
+          recipient: j.data.recipientEmail || 'unknown@recipient.com',
+          templateKey: j.data.templateKey || 'unknown',
+          attempts: j.attemptsMade || 0,
+          timestamp: new Date(j.timestamp || Date.now()).toLocaleTimeString(),
+          error: j.failedReason,
+          payload: j.data.variables || {}
+        })));
+      } catch (e) {
+        // Redis offline - return empty queueJobs without failing stats
+        queueJobs = [];
+      }
 
       return reply.send({ success: true, metrics, logs, queueJobs });
     } catch (err: any) {
@@ -820,7 +829,8 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
 
       const grouped: Record<string, any[]> = {
         'GAP_WHATSAPP': [],
-        'socialpilot': []
+        'socialpilot': [],
+        'likeitout': []
       };
 
       (dbJobs || []).forEach((j: any) => {
@@ -859,6 +869,145 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
       });
 
       return reply.send({ success: true, projects: grouped });
+    } catch (err: any) {
+      fastify.log.error(err);
+      return reply.status(500).send({ success: false, error: err.message });
+    }
+  });
+
+  // ==========================
+  // EMAIL DETAILS (ZeptoMail-style Inspector)
+  // ==========================
+  fastify.get('/v1/emails/:id', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const { id } = request.params;
+    try {
+      // 1. Fetch job from email_jobs
+      const { data: job, error: jobError } = await supabase
+        .from('email_jobs')
+        .select(`
+          id, type, provider, provider_message_id, status, attempts, created_at, idempotency_key,
+          campaigns (
+            id, name, product_id, template_id,
+            products ( code, name ),
+            email_templates ( id, key, name, subject, compiled_html )
+          ),
+          contacts ( id, primary_email, full_name )
+        `)
+        .eq('id', id)
+        .maybeSingle();
+
+      if (jobError) throw jobError;
+      const j = job as any;
+
+      // 2. Fetch associated delivery events
+      const { data: rawEvents } = await supabase
+        .from('email_events')
+        .select('*')
+        .eq('email_job_id', id)
+        .order('occurred_at', { ascending: true });
+
+      const events = (rawEvents || []).map((e: any) => ({
+        id: e.id,
+        eventType: e.event_type,
+        occurredAt: e.occurred_at,
+        data: e.event_data || {}
+      }));
+
+      // Extract basic fields
+      const contactObj = Array.isArray(j?.contacts) ? j.contacts[0] : j?.contacts;
+      const campaignObj = Array.isArray(j?.campaigns) ? j.campaigns[0] : j?.campaigns;
+      const productObj = Array.isArray(campaignObj?.products) ? campaignObj.products[0] : campaignObj?.products;
+      const templateObj = Array.isArray(campaignObj?.email_templates) ? campaignObj.email_templates[0] : campaignObj?.email_templates;
+
+      let recipient = contactObj?.primary_email || extractEmailFromIdempotencyKey(j?.idempotency_key) || 'unknown@recipient.com';
+      let recipientName = contactObj?.full_name || recipient.split('@')[0];
+      let productCode = productObj?.code || extractProjectFromIdempotencyKey(j?.idempotency_key) || 'getaipilot';
+      let productName = productObj?.name || resolveProductDisplayName(productCode);
+      let provider = j?.provider || 'ZeptoMail (.IN API)';
+      let providerMessageId = j?.provider_message_id || events.find((e: any) => e.data?.messageId)?.data?.messageId || null;
+      let status = formatDashboardJobStatus(j?.status || events[events.length - 1]?.eventType || 'Delivered');
+      let createdAt = j?.created_at || events[0]?.occurredAt || new Date().toISOString();
+      let attempts = j?.attempts || 1;
+
+      // Find saved subject, html, variables from events or campaign
+      const eventWithHtml = events.find((e: any) => e.data?.html);
+      let subject = eventWithHtml?.data?.subject || campaignObj?.name;
+      let html = eventWithHtml?.data?.html || null;
+      let variables = eventWithHtml?.data?.variables || {};
+
+      // If no rendered HTML saved in events, reconstruct it dynamically
+      if (!html) {
+        let templateKey = templateObj?.key;
+        if (!templateKey) {
+          const lowerKey = String(j?.idempotency_key || '').toLowerCase();
+          if (lowerKey.includes('gap_whatsapp_broadcast_success') || (lowerKey.includes('whatsapp') && lowerKey.includes('success'))) {
+            templateKey = 'broadcast_success';
+          } else if (lowerKey.includes('gap_whatsapp_broadcast_failed') || (lowerKey.includes('whatsapp') && lowerKey.includes('fail'))) {
+            templateKey = 'broadcast_failed';
+          } else if (lowerKey.includes('broadcast') || lowerKey.includes('post_live') || lowerKey.includes('quickpost') || lowerKey.includes('socialpost')) {
+            templateKey = 'broadcast_notification';
+          } else if (lowerKey.includes('account_connected') || lowerKey.includes('social_account')) {
+            templateKey = 'account_connected';
+          } else if (lowerKey.includes('automation') || lowerKey.includes('autodm')) {
+            templateKey = 'automation_created';
+          } else if (lowerKey.includes('social') && (lowerKey.includes('welcome') || lowerKey.includes('signup'))) {
+            templateKey = 'auth_welcome';
+          } else if (lowerKey.includes('welcome') || lowerKey.includes('followup') || (subject && subject.toLowerCase().includes('welcome'))) {
+            templateKey = 'ai_welcome_followup';
+          } else if (lowerKey.includes('confirm') || lowerKey.includes('verify')) {
+            templateKey = 'getaipilot_confirm_email_otp';
+          } else if (lowerKey.includes('otp') || lowerKey.includes('magic')) {
+            templateKey = 'getaipilot_magic_link_otp';
+          } else if (lowerKey.includes('whatsapp') || lowerKey.includes('wap')) {
+            templateKey = 'gap_whatsapp_welcome';
+          } else {
+            templateKey = 'ai_welcome_followup';
+          }
+        }
+
+        const renderRes = await renderTemplate(templateKey, {
+          email: recipient,
+          full_name: recipientName,
+          name: recipientName,
+          subject: subject || undefined,
+          ...variables
+        });
+        html = renderRes.html;
+        if (!subject) subject = renderRes.subject;
+      }
+
+      if (!subject) {
+        subject = 'GetAiPilot Notification';
+      }
+
+      const senderEmail = process.env.ZEPTOMAIL_FROM_EMAIL || 'support@getaipilot.com';
+      const senderName = resolveSenderName(productCode);
+
+      return reply.send({
+        success: true,
+        email: {
+          id: j?.id || id,
+          type: j?.type === 'campaign' ? 'Campaign' : 'Transactional',
+          status,
+          provider,
+          providerMessageId,
+          idempotencyKey: j?.idempotency_key,
+          attempts,
+          createdAt,
+          recipient,
+          recipientName,
+          senderName,
+          senderEmail,
+          subject,
+          templateKey: templateObj?.key,
+          templateName: templateObj?.name,
+          productCode,
+          productName,
+          html,
+          events,
+          variables
+        }
+      });
     } catch (err: any) {
       fastify.log.error(err);
       return reply.status(500).send({ success: false, error: err.message });

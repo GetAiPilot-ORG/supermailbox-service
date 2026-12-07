@@ -1,20 +1,28 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { createClient } from '@supabase/supabase-js';
 import { getMailerConfig, updateMailerConfig, sendEmail } from '../providers/mailer.js';
 import { verifyApiKeyAuth } from '../middleware/auth.js';
 import { enqueueCampaignJobs, enqueueTransactionalJob, campaignQueue } from '../queues/campaignQueue.js';
 import type { BroadcastRequestPayload, CampaignJobPayload } from '../types.js';
 import { supabase } from '../supabase.js';
 import { checkSuppression } from '../services/suppression.js';
-import { renderTemplate, resolveEffectiveTemplateKey } from '../services/templates.js';
-import { generateSupabaseVerificationLink, isSupabaseAuthLinkConfigured, shouldGenerateSupabaseVerificationLink } from '../services/authLinks.js';
+import { renderTemplate } from '../services/templates.js';
+import {
+  normalizeProductCode,
+  resolveProductDisplayName,
+  resolveProductFromTemplate,
+  resolveSenderName,
+} from '../services/productBranding.js';
+import {
+  generateSupabaseAuthLink,
+  generateSupabaseVerificationLink,
+  isSupabaseAuthLinkConfigured,
+  shouldGenerateSupabaseAuthLink,
+  shouldGenerateSupabaseVerificationLink
+} from '../services/authLinks.js';
 
 // Live campaign registry (backed by Supabase)
 export const broadcastCampaigns: any[] = [];
-
-const toTitle = (value: string) =>
-  value
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
 
 export async function registerEmailRoutes(fastify: FastifyInstance) {
   fastify.get('/v1/mailer/config', async (_request, reply) => {
@@ -56,19 +64,23 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
     const totalRecipients = recipients.length;
     const newCampaignId = `camp_${Math.floor(1000 + Math.random() * 9000)}`;
-    const requiresGeneratedVerificationLinks = shouldGenerateSupabaseVerificationLink(templateKey, campaignName);
-    const recipientsMissingVerificationLinks = recipients.some((recipient: any) =>
+    const requiresGeneratedAuthLinks = shouldGenerateSupabaseAuthLink(templateKey, campaignName);
+    const recipientsMissingAuthLinks = recipients.some((recipient: any) =>
       !recipient.ConfirmationURL &&
       !recipient.confirmation_url &&
       !recipient.confirmationUrl &&
       !recipient.verify_url &&
-      !recipient.verifyUrl
+      !recipient.verifyUrl &&
+      !recipient.login_url &&
+      !recipient.login_link &&
+      !recipient.magic_link &&
+      !recipient.onboarding_url
     );
 
-    if (requiresGeneratedVerificationLinks && recipientsMissingVerificationLinks && !isSupabaseAuthLinkConfigured()) {
+    if (requiresGeneratedAuthLinks && recipientsMissingAuthLinks && !isSupabaseAuthLinkConfigured()) {
       return reply.status(400).send({
         success: false,
-        error: 'This verification campaign needs GETAIPILOT_SUPABASE_URL and GETAIPILOT_SUPABASE_SERVICE_ROLE_KEY configured on the SuperMailBox server so it can generate real Supabase auth links.'
+        error: 'This onboarding or verification campaign needs GETAIPILOT_SUPABASE_URL and GETAIPILOT_SUPABASE_SERVICE_ROLE_KEY configured on the SuperMailBox server so it can generate real Supabase auth links.'
       });
     }
 
@@ -133,17 +145,25 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         recipient.confirmationUrl ||
         recipient.verify_url ||
         recipient.verifyUrl ||
+        recipient.login_url ||
+        recipient.login_link ||
+        recipient.magic_link ||
+        recipient.onboarding_url ||
+        recipient.action_url ||
         null;
 
-      if (!confirmationUrl && shouldGenerateSupabaseVerificationLink(templateKey, campaignName)) {
-        const generatedLink = await generateSupabaseVerificationLink(email, fullName);
+      if (!confirmationUrl && shouldGenerateSupabaseAuthLink(templateKey, campaignName)) {
+        const generatedLink = await generateSupabaseAuthLink(email, fullName, {
+          templateKey,
+          campaignName
+        });
         if (generatedLink.url) {
           confirmationUrl = generatedLink.url;
         } else if (generatedLink.error) {
-          fastify.log.warn(`[Broadcast Engine] Could not generate Supabase verification link for ${email}: ${generatedLink.error}`);
+          fastify.log.warn(`[Broadcast Engine] Could not generate Supabase auth link for ${email}: ${generatedLink.error}`);
           return reply.status(400).send({
             success: false,
-            error: `Could not generate Supabase verification link for ${email}: ${generatedLink.error}`
+            error: `Could not generate Supabase auth link for ${email}: ${generatedLink.error}`
           });
         }
       }
@@ -187,6 +207,11 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
           confirmationUrl: confirmationUrl,
           verify_url: confirmationUrl,
           verifyUrl: confirmationUrl,
+          login_url: confirmationUrl,
+          login_link: confirmationUrl,
+          magic_link: confirmationUrl,
+          onboarding_url: confirmationUrl,
+          action_url: confirmationUrl,
           subject: subject || campaignName
         }
       });
@@ -383,10 +408,16 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
     const authValid = await verifyApiKeyAuth(request, reply, 'email:transactional');
     if (!authValid) return;
 
-    const { to, templateKey, idempotencyKey, variables, productCode } = (request.body as any) || {};
+    const { to, templateKey, idempotencyKey, variables: rawBodyVars, productCode, fromName: bodyFromName, subject: bodySubject, html: bodyHtml } = (request.body as any) || {};
     if (!to) {
       return reply.status(400).send({ success: false, error: 'Recipient email "to" is required' });
     }
+
+    const variables = {
+      ...(rawBodyVars || {}),
+      ...(bodySubject ? { subject: bodySubject } : {}),
+      ...(bodyHtml ? { html: bodyHtml } : {}),
+    };
 
     // Check suppression list
     const { suppressed, reason } = await checkSuppression(to);
@@ -399,6 +430,9 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       });
     }
 
+    // Detect if client device is mobile via Platform.OS (variables, user_metadata, headers, or Supabase user record)
+    const rawVars = (variables as any) || {};
+    const userMeta = (rawVars.user_metadata || rawVars.raw_user_meta_data || {}) as Record<string, any>;
     const effectiveTemplateKey = resolveEffectiveTemplateKey(templateKey || 'transactional_default', variables || {});
 
     let resolvedProductCode = productCode || variables?.productCode;
@@ -434,80 +468,195 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         });
       }
 
-      const normalizedEmail = String(to).toLowerCase().trim();
-      const productName = variables?.productName || toTitle(resolvedProductCode);
+    const checkPlatformVal = (val: any) => {
+      const str = String(val || '').toLowerCase().trim();
+      return str === 'ios' || str === 'android' || str === 'mobile';
+    };
 
-      const { data: productRow } = await supabase
-        .from('products')
-        .upsert(
-          {
-            code: resolvedProductCode,
-            name: productName,
-            status: 'active'
-          },
-          { onConflict: 'code' }
-        )
-        .select('id')
-        .single();
+    let isMobileDevice =
+      checkPlatformVal(rawVars.platform) ||
+      checkPlatformVal(rawVars.device_os) ||
+      checkPlatformVal(rawVars.deviceOS) ||
+      checkPlatformVal(userMeta.platform) ||
+      checkPlatformVal(userMeta.device_os) ||
+      checkPlatformVal(userMeta.deviceOS) ||
+      rawVars.signup_source === 'mobile_app' ||
+      rawVars.client_source === 'getaipilot_mobile' ||
+      userMeta.signup_source === 'mobile_app' ||
+      userMeta.client_source === 'getaipilot_mobile' ||
+      rawVars.is_mobile === true ||
+      userMeta.is_mobile === true ||
+      checkPlatformVal(request.headers['x-platform']) ||
+      checkPlatformVal(request.headers['x-device-os']) ||
+      checkPlatformVal(request.headers['x-device-platform']);
 
-      const { data: contactRow } = await supabase
-        .from('contacts')
-        .upsert(
-          {
-            primary_email: normalizedEmail,
-            full_name: variables?.full_name || variables?.userName || normalizedEmail.split('@')[0]
-          },
-          { onConflict: 'primary_email' }
-        )
-        .select('id')
-        .single();
+    let effectiveTemplateKey = templateKey || 'transactional_default';
+    const reqKeyLower = String(effectiveTemplateKey).toLowerCase();
+    const preliminaryProductCode =
+      normalizeProductCode(productCode || rawVars.productCode) || resolveProductFromTemplate(effectiveTemplateKey);
+    const isLikeItOut = preliminaryProductCode === 'likeitout';
 
-      contactId = contactRow?.id || null;
+    // Map common OTP & Magic link keys directly to getaipilot_confirm_email_otp or getaipilot_magic_link_otp
+    if (!isLikeItOut && (
+      reqKeyLower === 'confirm_email_otp' ||
+      reqKeyLower === 'getaipilot_confirm_email_otp' ||
+      reqKeyLower === 'signup_otp'
+    )) {
+      effectiveTemplateKey = 'getaipilot_confirm_email_otp';
+    } else if (!isLikeItOut && (
+      reqKeyLower === 'otp' ||
+      reqKeyLower === 'otp_login' ||
+      reqKeyLower === 'magic_link' ||
+      reqKeyLower === 'magiclink' ||
+      reqKeyLower === 'magic_link_otp' ||
+      reqKeyLower === 'getaipilot_magic_link' ||
+      reqKeyLower === 'getaipilot_otp' ||
+      reqKeyLower === 'auth_otp' ||
+      reqKeyLower === 'login_otp'
+    )) {
+      effectiveTemplateKey = 'getaipilot_magic_link_otp';
+    }
 
-      const { data: templateRow } = await supabase
-        .from('email_templates')
-        .select('id')
-        .eq('key', effectiveTemplateKey)
-        .limit(1)
-        .maybeSingle();
+    // If template is verification/signup confirmation, check if recipient is from mobile via Supabase metadata
+    if (
+      !isLikeItOut &&
+      !isMobileDevice &&
+      to &&
+      (reqKeyLower.includes('confirm_email') ||
+        reqKeyLower.includes('verify_account') ||
+        reqKeyLower.includes('verification') ||
+        reqKeyLower === 'getaipilot_confirm_email') &&
+      isSupabaseAuthLinkConfigured()
+    ) {
+      try {
+        const supabaseUrl = process.env.GETAIPILOT_SUPABASE_URL;
+        const serviceRoleKey = process.env.GETAIPILOT_SUPABASE_SERVICE_ROLE_KEY;
+        if (supabaseUrl && serviceRoleKey) {
+          const authClient = createClient(supabaseUrl, serviceRoleKey, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          const { data: usersData } = await authClient.auth.admin.listUsers({ page: 1, perPage: 100 });
+          const matchedUser = usersData?.users?.find(
+            (u) => u.email?.toLowerCase().trim() === String(to).toLowerCase().trim()
+          );
+          if (matchedUser) {
+            const m = (matchedUser.user_metadata || {}) as Record<string, any>;
+            if (
+              checkPlatformVal(m.platform) ||
+              checkPlatformVal(m.device_os) ||
+              m.signup_source === 'mobile_app' ||
+              m.is_mobile === true
+            ) {
+              isMobileDevice = true;
+            }
+          }
+        }
+      } catch (err) {
+        // Non-blocking metadata check
+      }
+    }
 
-      if (productRow?.id && templateRow?.id) {
-        const { data: campaignRow } = await supabase
-          .from('campaigns')
-          .insert({
-            product_id: productRow.id,
-            template_id: templateRow.id,
-            name: variables?.subject || variables?.campaign_name || `Transactional: ${productName}`,
-            status: 'sending',
-            sent_count: 1
-          })
-          .select('id')
-          .single();
+    // When client is verified as mobile Platform.OS (ios/android), automatically use the Confirm Email OTP template
+    if (
+      !isLikeItOut &&
+      isMobileDevice &&
+      (reqKeyLower.includes('confirm_email') ||
+        reqKeyLower.includes('verify_account') ||
+        reqKeyLower.includes('verification') ||
+        reqKeyLower.includes('signup') ||
+        reqKeyLower.includes('otp') ||
+        reqKeyLower.includes('magic_link') ||
+        reqKeyLower === 'getaipilot_confirm_email' ||
+        reqKeyLower === 'confirm_email' ||
+        reqKeyLower === 'getaipilot_verify_account')
+    ) {
+      fastify.log.info(
+        `[Transactional Engine] Switching template from ${effectiveTemplateKey} to getaipilot_confirm_email_otp (client device verified as mobile Platform.OS)`
+      );
+      effectiveTemplateKey = 'getaipilot_confirm_email_otp';
+    }
 
-        sourceCampaignId = campaignRow?.id || null;
+    let authLink =
+      variables?.ConfirmationURL ||
+      variables?.confirmation_url ||
+      variables?.confirmationUrl ||
+      variables?.verify_url ||
+      variables?.verifyUrl ||
+      variables?.verification_url ||
+      variables?.action_url ||
+      variables?.actionUrl ||
+      variables?.login_url ||
+      variables?.login_link ||
+      variables?.magic_link ||
+      variables?.onboarding_url ||
+      null;
+
+    let authOtp =
+      variables?.otp_code ||
+      variables?.Token ||
+      variables?.token ||
+      variables?.otp ||
+      variables?.OTP ||
+      variables?.code ||
+      variables?.security_code ||
+      null;
+
+      if (!isLikeItOut && (!authLink || !authOtp) && shouldGenerateSupabaseAuthLink(effectiveTemplateKey, variables?.campaign_name || variables?.subject)) {
+        if (isSupabaseAuthLinkConfigured()) {
+          const genRes = await generateSupabaseAuthLink(to, variables?.full_name || variables?.userName, {
+            templateKey: effectiveTemplateKey,
+            campaignName: variables?.campaign_name || variables?.subject,
+            type: (effectiveTemplateKey === 'getaipilot_confirm_email_otp' || effectiveTemplateKey === 'getaipilot_magic_link_otp') ? 'signup' : undefined
+          });
+          if (genRes.url && !authLink) {
+            authLink = genRes.url;
+          }
+          if (genRes.otpCode && !authOtp) {
+            authOtp = genRes.otpCode;
+          }
+        }
       }
 
-      const { data: jobRow, error: jobInsertError } = await supabase
-        .from('email_jobs')
-        .insert({
-          type: 'transactional',
-          campaign_id: sourceCampaignId,
-          contact_id: contactId,
-          idempotency_key: finalIdempotencyKey,
-          status: 'queued'
-        })
-        .select('id')
-        .single();
+      const resolvedVariables = {
+        ...(variables || {}),
+        ...(authOtp ? {
+          Token: authOtp,
+          token: authOtp,
+          otp: authOtp,
+          OTP: authOtp,
+          otp_code: authOtp,
+          otpCode: authOtp,
+          code: authOtp,
+          security_code: authOtp
+        } : {}),
+        ...(authLink ? {
+          ConfirmationURL: authLink,
+          confirmation_url: authLink,
+          confirmationUrl: authLink,
+          verify_url: authLink,
+          verifyUrl: authLink,
+          login_url: authLink,
+          login_link: authLink,
+          magic_link: authLink,
+          onboarding_url: authLink,
+          action_url: authLink
+        } : {})
+      };
 
-      if (jobInsertError) {
-        throw jobInsertError;
-      }
-        
-      if (jobRow?.id) {
-        dbEmailJobId = jobRow.id;
-      }
-    } catch (err: any) {
-      if (err?.code === '23505') {
+      const resolvedProductCode =
+        normalizeProductCode(productCode || resolvedVariables?.productCode) ||
+        resolveProductFromTemplate(effectiveTemplateKey);
+      const resolvedFromName = resolveSenderName(
+        resolvedProductCode,
+        bodyFromName || resolvedVariables?.fromName || resolvedVariables?.senderName,
+      );
+      const finalIdempotencyKey = idempotencyKey || `[${resolvedProductCode}]_${to}_${Date.now()}`;
+      let dbEmailJobId = finalIdempotencyKey;
+      let jobId = `tx_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      let contactId: string | null = null;
+      let sourceCampaignId: string | null = null;
+
+      try {
         const { data: existingJob } = await supabase
           .from('email_jobs')
           .select('id, status')
@@ -524,74 +673,258 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
             message: 'Transactional email was already accepted for this idempotencyKey.'
           });
         }
+
+        const normalizedEmail = String(to).toLowerCase().trim();
+        const productName = resolvedVariables?.productName || resolveProductDisplayName(resolvedProductCode);
+
+        const { data: productRow } = await supabase
+          .from('products')
+          .upsert(
+            {
+              code: resolvedProductCode,
+              name: productName,
+              status: 'active'
+            },
+            { onConflict: 'code' }
+          )
+          .select('id')
+          .single();
+
+        const { data: contactRow } = await supabase
+          .from('contacts')
+          .upsert(
+            {
+              primary_email: normalizedEmail,
+              full_name: resolvedVariables?.full_name || resolvedVariables?.userName || normalizedEmail.split('@')[0]
+            },
+            { onConflict: 'primary_email' }
+          )
+          .select('id')
+          .single();
+
+        contactId = contactRow?.id || null;
+
+        const { data: templateRow } = await supabase
+          .from('email_templates')
+          .select('id')
+          .eq('key', effectiveTemplateKey)
+          .limit(1)
+          .maybeSingle();
+
+        if (productRow?.id && templateRow?.id) {
+          const { data: campaignRow } = await supabase
+            .from('campaigns')
+            .insert({
+              product_id: productRow.id,
+              template_id: templateRow.id,
+              name: resolvedVariables?.subject || resolvedVariables?.campaign_name || `Transactional: ${productName}`,
+              status: 'sending',
+              sent_count: 1
+            })
+            .select('id')
+            .single();
+
+          sourceCampaignId = campaignRow?.id || null;
+        }
+
+        const { data: jobRow, error: jobInsertError } = await supabase
+          .from('email_jobs')
+          .insert({
+            type: 'transactional',
+            campaign_id: sourceCampaignId,
+            contact_id: contactId,
+            idempotency_key: finalIdempotencyKey,
+            status: 'queued'
+          })
+          .select('id')
+          .single();
+
+        if (jobInsertError) {
+          throw jobInsertError;
+        }
+
+        if (jobRow?.id) {
+          dbEmailJobId = jobRow.id;
+        }
+      } catch (err: any) {
+        if (err?.code === '23505') {
+          const { data: existingJob } = await supabase
+            .from('email_jobs')
+            .select('id, status')
+            .eq('idempotency_key', finalIdempotencyKey)
+            .maybeSingle();
+
+          if (existingJob?.id) {
+            return reply.status(202).send({
+              success: true,
+              jobId: existingJob.id,
+              queued: false,
+              duplicate: true,
+              status: existingJob.status,
+              message: 'Transactional email was already accepted for this idempotencyKey.'
+            });
+          }
+        }
+
+        fastify.log.warn(`[Transactional Engine] DB Insert Warning for ${finalIdempotencyKey}: ${err?.message || err}`);
       }
 
-      fastify.log.warn(`[Transactional Engine] DB Insert Warning for ${finalIdempotencyKey}: ${err?.message || err}`);
-    }
+      // If this is a demo booking confirmation, ensure CRM lead reflects demo status immediately
+      const isDemoBooking =
+        effectiveTemplateKey.includes('demo') ||
+        Boolean(resolvedVariables?.bookingId || resolvedVariables?.booking_id || resolvedVariables?.meetingUrl || resolvedVariables?.date);
 
-    let queuedToBullMQ = false;
+      if (isDemoBooking) {
+        try {
+          const normalizedEmail = String(to).toLowerCase().trim();
+          const guestPhone = resolvedVariables?.phone || resolvedVariables?.mobile_number || null;
+          const guestName = resolvedVariables?.name || resolvedVariables?.full_name || resolvedVariables?.userName || to.split('@')[0];
+          const demoScheduledTime = resolvedVariables?.scheduledTime || (resolvedVariables?.date && resolvedVariables?.time ? `${resolvedVariables.date} ${resolvedVariables.time}` : null);
+          const demoNotes = resolvedVariables?.notes || resolvedVariables?.topic || resolvedVariables?.discussionTopic || 'Live support & demo request';
+          const bookingId = resolvedVariables?.bookingId || resolvedVariables?.booking_id || null;
 
-    try {
-      jobId = await enqueueTransactionalJob({
-        emailJobId: dbEmailJobId,
-        campaignId: sourceCampaignId ? `camp_db_${sourceCampaignId}` : 'tx_instant',
-        recipientEmail: to,
-        recipientName: variables?.full_name || variables?.userName || to.split('@')[0],
-        templateKey: effectiveTemplateKey,
-        productCode: resolvedProductCode,
-        variables: variables || {}
-      });
-      queuedToBullMQ = true;
-      fastify.log.info(`[Transactional Engine] Enqueued high-priority job [${jobId}] into BullMQ for ${to}`);
-    } catch (err) {
-      fastify.log.warn(`[Transactional Engine] BullMQ offline, falling back to direct send for ${to}`);
-      const { subject, html } = await renderTemplate(effectiveTemplateKey, variables || {});
-      const sendResult = await sendEmail({ to, subject, html });
-      if (dbEmailJobId && dbEmailJobId !== finalIdempotencyKey) {
-        await supabase
-          .from('email_jobs')
-          .update({
-            status: sendResult.success ? 'sent' : 'failed',
-            provider: sendResult.provider,
-            provider_message_id: sendResult.messageId || null,
-            attempts: 1
-          })
-          .eq('id', dbEmailJobId);
+          const { data: existingLead } = await supabase
+            .from('crm_leads')
+            .select('id, sales_stage, source_snapshot')
+            .eq('product_code', 'getaipilot')
+            .eq('email', normalizedEmail)
+            .maybeSingle();
 
-        await supabase.from('email_events').insert({
-          email_job_id: dbEmailJobId,
-          event_type: sendResult.success ? 'sent' : 'failed',
-          event_data: {
-            provider: sendResult.provider,
-            messageId: sendResult.messageId,
-            previewUrl: sendResult.previewUrl || null,
-            error: sendResult.error || null
+          const updatedSnapshot = {
+            ...(existingLead?.source_snapshot || {}),
+            demo_booked: true,
+            demo_scheduled_time: demoScheduledTime,
+            demo_notes: demoNotes,
+            demo_booking_id: bookingId,
+            demo_status: 'confirmed',
+            demo_requested_at: new Date().toISOString(),
+          };
+
+          const targetStage =
+            existingLead?.sales_stage === 'won'
+              ? 'won'
+              : 'demo_trial';
+
+          let leadId = existingLead?.id;
+          if (existingLead) {
+            await supabase
+              .from('crm_leads')
+              .update({
+                sales_stage: targetStage,
+                next_follow_up_at: demoScheduledTime || undefined,
+                source_snapshot: updatedSnapshot,
+                phone: guestPhone || undefined,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', existingLead.id);
+          } else {
+            const { data: newLead } = await supabase
+              .from('crm_leads')
+              .insert({
+                product_code: 'getaipilot',
+                external_user_id: `demo_${bookingId || Date.now()}`,
+                email: normalizedEmail,
+                phone: guestPhone,
+                full_name: guestName,
+                account_type: 'Demo Strategy Walkthrough',
+                sales_stage: 'demo_trial',
+                next_follow_up_at: demoScheduledTime,
+                registered_at: new Date().toISOString(),
+                source_snapshot: updatedSnapshot,
+                last_synced_at: new Date().toISOString(),
+              })
+              .select('id')
+              .single();
+            leadId = newLead?.id;
           }
+
+          if (leadId) {
+            await supabase.from('crm_activities').insert({
+              lead_id: leadId,
+              activity_type: 'demo_booked',
+              body: `Demo walkthrough booked: ${demoScheduledTime || 'Scheduled'} (${demoNotes})`,
+              metadata: {
+                bookingId,
+                scheduledTime: demoScheduledTime,
+                notes: demoNotes,
+                template: effectiveTemplateKey,
+              },
+              actor: 'system',
+              occurred_at: new Date().toISOString(),
+            });
+          }
+        } catch (crmErr: any) {
+          fastify.log.warn(`[Transactional Engine] Failed to record demo lead: ${crmErr?.message || crmErr}`);
+        }
+      }
+
+      let queuedToBullMQ = false;
+
+      try {
+        jobId = await enqueueTransactionalJob({
+          emailJobId: dbEmailJobId,
+          campaignId: sourceCampaignId ? `camp_db_${sourceCampaignId}` : 'tx_instant',
+          recipientEmail: to,
+          recipientName: resolvedVariables?.full_name || resolvedVariables?.userName || to.split('@')[0],
+          templateKey: effectiveTemplateKey,
+          productCode: resolvedProductCode,
+          fromName: resolvedFromName,
+          variables: resolvedVariables || {}
+        });
+        queuedToBullMQ = true;
+        fastify.log.info(`[Transactional Engine] Enqueued high-priority job [${jobId}] into BullMQ for ${to}`);
+      } catch (err) {
+        fastify.log.warn(`[Transactional Engine] BullMQ offline, falling back to direct send for ${to}`);
+        const { subject, html } = await renderTemplate(effectiveTemplateKey, resolvedVariables || {});
+        const sendResult = await sendEmail({ to, subject, html, fromName: resolvedFromName });
+        if (dbEmailJobId && dbEmailJobId !== finalIdempotencyKey) {
+          await supabase
+            .from('email_jobs')
+            .update({
+              status: sendResult.success ? 'sent' : 'failed',
+              provider: sendResult.provider,
+              provider_message_id: sendResult.messageId || null,
+              attempts: 1
+            })
+            .eq('id', dbEmailJobId);
+
+          await supabase.from('email_events').insert({
+            email_job_id: dbEmailJobId,
+            event_type: sendResult.success ? 'sent' : 'failed',
+            event_data: {
+              provider: sendResult.provider,
+              messageId: sendResult.messageId,
+              subject,
+              html,
+              previewUrl: sendResult.previewUrl || null,
+              error: sendResult.error || null,
+              variables: resolvedVariables || {}
+            }
+          });
+        }
+
+        if (sourceCampaignId) {
+          await supabase
+            .from('campaigns')
+            .update({ status: sendResult.success ? 'completed' : 'cancelled' })
+            .eq('id', sourceCampaignId);
+        }
+
+        return reply.status(sendResult.success ? 200 : 202).send({
+          success: sendResult.success,
+          jobId,
+          messageId: sendResult.messageId,
+          message: sendResult.success ? 'Transactional email delivered successfully.' : `Direct send fallback (${sendResult.error || 'N/A'})`
         });
       }
 
-      if (sourceCampaignId) {
-        await supabase
-          .from('campaigns')
-          .update({ status: sendResult.success ? 'completed' : 'cancelled' })
-          .eq('id', sourceCampaignId);
-      }
-
-      return reply.status(sendResult.success ? 200 : 202).send({
-        success: sendResult.success,
+      return reply.status(202).send({
+        success: true,
         jobId,
-        messageId: sendResult.messageId,
-        message: sendResult.success ? 'Transactional email delivered successfully.' : `Direct send fallback (${sendResult.error || 'N/A'})`
+        queued: true,
+        message: 'Transactional email enqueued into BullMQ with High Priority (priority: 1).'
       });
-    }
-
-    return reply.status(202).send({
-      success: true,
-      jobId,
-      queued: true,
-      message: 'Transactional email enqueued into BullMQ with High Priority (priority: 1).'
     });
-  });
 
   // POST /v1/send/manual - Trigger manual admin email send
   fastify.post('/v1/send/manual', async (request: FastifyRequest<{ Body: any }>, reply: FastifyReply) => {

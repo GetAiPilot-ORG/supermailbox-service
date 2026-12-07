@@ -38,23 +38,405 @@ const DEMO_TEMPLATES = [
     ]
   },
   {
+    key: 'getaipilot_confirm_email_otp',
+    name: 'GetAiPilot Confirm with Email OTP',
+    category: 'transactional',
+    versions: [
+      {
+        version_number: 1,
+        status: 'live',
+        created_by: 'GetAiPilot Security',
+        subject: 'Confirm Your GetAiPilot Account: {{ .Token }}',
+        html_source: `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Confirm Your Email - GetAIPilot</title>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@400;700&display=swap');
+        body { margin: 0; padding: 0; min-width: 100%; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #fafafa; }
+        table { border-spacing: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        td { padding: 0; }
+        img { border: 0; }
+        a { text-decoration: none; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #fafafa; padding-top: 40px; padding-bottom: 40px; }
+        .webkit { max-width: 600px; margin: 0 auto; }
+        .outer { width: 100%; max-width: 600px; background-color: #ffffff; color: #111827; margin: 0 auto; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02); overflow: hidden; }
+        @media screen and (max-width: 600px) {
+            .feedback-table td { display: block; width: 100% !important; text-align: center !important; }
+            .content-padding { padding-left: 20px !important; padding-right: 20px !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #fafafa;">
+    <center class="wrapper">
+        <div class="webkit">
+            <table class="outer" align="center">
+                <!-- Logo -->
+                <tr>
+                    <td align="center" style="padding: 40px 20px 20px 20px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
+                            <tr>
+                                <td style="padding-right: 10px;">
+                                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" alt="GetAIPilot Logo" width="36" height="36" style="width: 36px; height: 36px; display: block;">
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <span style="font-size: 24px; font-weight: 700; color: #111827; letter-spacing: -0.5px;">Get AI Pilot</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Titles -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 10px 40px 20px 40px; text-align: center;">
+                        <h1 style="font-size: 32px; font-weight: 700; color: #111827; margin: 0 0 5px 0;">Confirm Email with</h1>
+                        <h2 style="font-size: 22px; font-weight: 700; color: #065f46; margin: 0 0 20px 0;">Verification Code</h2>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            Welcome to <strong>GetAIPilot</strong>! Enter this verification code in your mobile app to confirm your email and complete your registration:
+                        </p>
+                        <div style="background-color: #f0fdf4; border: 2px dashed #065f46; border-radius: 12px; padding: 18px 24px; margin: 24px auto; display: inline-block; min-width: 200px;">
+                            <div style="font-size: 11px; font-weight: 700; color: #065f46; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px;">Verification Code</div>
+                            <span style="font-family: 'JetBrains Mono', Monaco, Consolas, monospace; font-size: 34px; font-weight: 800; color: #065f46; letter-spacing: 8px; display: block;">{{ .Token }}</span>
+                        </div>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0 0 20px 0;">
+                            Or, use this verification code: <strong>{{ .Token }}</strong>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Subtext -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 0 40px 25px 40px; text-align: center;">
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            If you did not request this verification code, you can safely ignore this email.
+                        </p>
+                    </td>
+                </tr>
+                <!-- Main CTA -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 30px 40px;">
+                        <a href="{{ .ConfirmationURL }}" style="display: inline-block; background-color: #065f46; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 4px; box-shadow: 0 2px 4px rgba(6, 95, 70, 0.2);">Confirm Email</a>
+                    </td>
+                </tr>
+                <!-- Fallback link -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 45px 40px;">
+                        <p style="font-size:13px; color:#9ca3af; line-height:1.4; margin:0;">
+                            If the button doesn't work, copy and paste this URL into your browser:<br>
+                            <a href="{{ .ConfirmationURL }}" style="color:#065f46; word-break:break-all;">{{ .ConfirmationURL }}</a>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Help Section -->
+                <tr>
+                    <td style="background-color: #f0fdf4; padding: 35px 40px; border-top: 1px solid #dcfce7; border-bottom: 1px solid #dcfce7;">
+                        <table class="feedback-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center" valign="middle" style="text-align: center;">
+                                    <h3 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 8px 0;">Need Help?</h3>
+                                    <p style="font-size: 13px; color: #4b5563; margin: 0 0 15px 0; line-height: 1.5;">
+                                        Check out our <a href="#" style="color:#065f46; text-decoration:none; font-weight:bold;">Help Center</a> or contact support directly if you have any questions. Call us at <strong>7777891004</strong>.
+                                    </p>
+                                    <a href="tel:7777891004" style="display: inline-block; background-color: #ffffff; color: #065f46; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 4px; border: 1px solid #065f46;">Contact Support</a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Footer Section -->
+                <tr>
+                    <td align="center" class="content-padding" style="background-color: #ffffff; padding: 45px 40px;">
+                        <h3 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 10px 0;">Stay Connected</h3>
+                        <p style="font-size: 13px; color: #6b7280; margin: 0 0 25px 0; line-height: 1.5;">
+                            Follow us for the latest AI automation updates and tips.
+                        </p>
+                        <table width="100%" style="max-width: 250px; margin: 0 auto;" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center">
+                                    <a href="https://facebook.com/getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/facebook-new.png" width="24" alt="Facebook" /></a>
+                                    <a href="https://www.linkedin.com/company/getaipilot" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/linkedin.png" width="24" alt="LinkedIn" /></a>
+                                    <a href="https://www.instagram.com/getaipilot/" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/instagram-new.png" width="24" alt="Instagram" /></a>
+                                    <a href="https://youtube.com/@getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/youtube-play.png" width="24" alt="YouTube" /></a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p style="font-size: 12px; color: #9ca3af; margin: 25px 0 0 0;">
+                            &copy; 2026 GetAIPilot. All rights reserved.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </center>
+</body>
+</html>`
+      }
+    ]
+  },
+  {
+    key: 'getaipilot_magic_link_otp',
+    name: 'GetAiPilot Magic Link / OTP (Default)',
+    category: 'transactional',
+    versions: [
+      {
+        version_number: 1,
+        status: 'live',
+        created_by: 'GetAiPilot Security',
+        subject: 'Your GetAiPilot Magic Login Code: {{ .Token }}',
+        html_source: `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Magic Link Login - GetAIPilot</title>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@400;700&display=swap');
+        body { margin: 0; padding: 0; min-width: 100%; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #fafafa; }
+        table { border-spacing: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        td { padding: 0; }
+        img { border: 0; }
+        a { text-decoration: none; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #fafafa; padding-top: 40px; padding-bottom: 40px; }
+        .webkit { max-width: 600px; margin: 0 auto; }
+        .outer { width: 100%; max-width: 600px; background-color: #ffffff; color: #111827; margin: 0 auto; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02); overflow: hidden; }
+        @media screen and (max-width: 600px) {
+            .feedback-table td { display: block; width: 100% !important; text-align: center !important; }
+            .content-padding { padding-left: 20px !important; padding-right: 20px !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #fafafa;">
+    <center class="wrapper">
+        <div class="webkit">
+            <table class="outer" align="center">
+                <!-- Logo -->
+                <tr>
+                    <td align="center" style="padding: 40px 20px 20px 20px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
+                            <tr>
+                                <td style="padding-right: 10px;">
+                                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" alt="GetAIPilot Logo" width="36" height="36" style="width: 36px; height: 36px; display: block;">
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <span style="font-size: 24px; font-weight: 700; color: #111827; letter-spacing: -0.5px;">Get AI Pilot</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Titles -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 10px 40px 20px 40px; text-align: center;">
+                        <h1 style="font-size: 32px; font-weight: 700; color: #111827; margin: 0 0 5px 0;">Magic Link</h1>
+                        <h2 style="font-size: 22px; font-weight: 700; color: #065f46; margin: 0 0 20px 0;">Secure Login</h2>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            Click the button below to securely sign in to your <strong>GetAIPilot</strong> account. No password required!
+                        </p>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 20px 0 0 0;">
+                            Or, use this verification code: <strong>{{ .Token }}</strong>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Subtext -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 0 40px 25px 40px; text-align: center;">
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            If you did not request this magic link, you can safely ignore this email.
+                        </p>
+                    </td>
+                </tr>
+                <!-- Main CTA -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 30px 40px;">
+                        <a href="{{ .ConfirmationURL }}" style="display: inline-block; background-color: #065f46; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 4px; box-shadow: 0 2px 4px rgba(6, 95, 70, 0.2);">Log In Securely</a>
+                    </td>
+                </tr>
+                <!-- Fallback link -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 45px 40px;">
+                        <p style="font-size:13px; color:#9ca3af; line-height:1.4; margin:0;">
+                            If the button doesn't work, copy and paste this URL into your browser:<br>
+                            <a href="{{ .ConfirmationURL }}" style="color:#065f46; word-break:break-all;">{{ .ConfirmationURL }}</a>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Help Section -->
+                <tr>
+                    <td style="background-color: #f0fdf4; padding: 35px 40px; border-top: 1px solid #dcfce7; border-bottom: 1px solid #dcfce7;">
+                        <table class="feedback-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center" valign="middle" style="text-align: center;">
+                                    <h3 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 8px 0;">Need Help?</h3>
+                                    <p style="font-size: 13px; color: #4b5563; margin: 0 0 15px 0; line-height: 1.5;">
+                                        Check out our <a href="#" style="color:#065f46; text-decoration:none; font-weight:bold;">Help Center</a> or contact support directly if you have any questions. Call us at <strong>7777891004</strong>.
+                                    </p>
+                                    <a href="tel:7777891004" style="display: inline-block; background-color: #ffffff; color: #065f46; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 4px; border: 1px solid #065f46;">Contact Support</a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Footer Section -->
+                <tr>
+                    <td align="center" class="content-padding" style="background-color: #ffffff; padding: 45px 40px;">
+                        <h3 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 10px 0;">Stay Connected</h3>
+                        <p style="font-size: 13px; color: #6b7280; margin: 0 0 25px 0; line-height: 1.5;">
+                            Follow us for the latest AI automation updates and tips.
+                        </p>
+                        <table width="100%" style="max-width: 250px; margin: 0 auto;" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center">
+                                    <a href="https://facebook.com/getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/facebook-new.png" width="24" alt="Facebook" /></a>
+                                    <a href="https://www.linkedin.com/company/getaipilot" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/linkedin.png" width="24" alt="LinkedIn" /></a>
+                                    <a href="https://www.instagram.com/getaipilot/" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/instagram-new.png" width="24" alt="Instagram" /></a>
+                                    <a href="https://youtube.com/@getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/youtube-play.png" width="24" alt="YouTube" /></a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p style="font-size: 12px; color: #9ca3af; margin: 25px 0 0 0;">
+                            &copy; 2026 GetAIPilot. All rights reserved.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </center>
+</body>
+</html>`
+      }
+    ]
+  },
+  {
     key: 'otp_login',
-    name: 'Two-Factor Authentication / Login OTP',
+    name: 'Magic Link & OTP Instant Login',
     category: 'transactional',
     versions: [
       {
         version_number: 1,
         status: 'live',
         created_by: 'Security Bot',
-        subject: 'Login Code: {{otp_code}}',
-        html_source: `<div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto; background: #131315; color: #e5e1e4; padding: 40px; border-radius: 20px; border: 1px solid #353437; text-align: center;">
-  <h2 style="color: #ffffff; font-size: 22px;">Verification Required</h2>
-  <p style="color: #c7c4d7; font-size: 15px;">Hello {{name}}, enter the code below to complete your login attempt:</p>
-  <div style="background: #201f21; padding: 24px; border-radius: 16px; margin: 24px 0; border: 1px solid #464554;">
-    <span data-otp-copy="true" title="Click to select OTP" style="font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: bold; color: #a855f7; letter-spacing: 6px; cursor: pointer; user-select: all; -webkit-user-select: all; -moz-user-select: all; display: inline-block;">{{otp_code}}</span>
-  </div>
-  <p style="color: #ffb4ab; font-size: 13px;">⚠️ This code expires in <strong>{{expires_in}}</strong>. Never share this code with anyone.</p>
-</div>`
+        subject: 'Your GetAiPilot Magic Login Code: {{ .Token }}',
+        html_source: `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Magic Link Login - GetAIPilot</title>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@400;700&display=swap');
+        body { margin: 0; padding: 0; min-width: 100%; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #fafafa; }
+        table { border-spacing: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        td { padding: 0; }
+        img { border: 0; }
+        a { text-decoration: none; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #fafafa; padding-top: 40px; padding-bottom: 40px; }
+        .webkit { max-width: 600px; margin: 0 auto; }
+        .outer { width: 100%; max-width: 600px; background-color: #ffffff; color: #111827; margin: 0 auto; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02); overflow: hidden; }
+        @media screen and (max-width: 600px) {
+            .feedback-table td { display: block; width: 100% !important; text-align: center !important; }
+            .content-padding { padding-left: 20px !important; padding-right: 20px !important; }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #fafafa;">
+    <center class="wrapper">
+        <div class="webkit">
+            <table class="outer" align="center">
+                <!-- Logo -->
+                <tr>
+                    <td align="center" style="padding: 40px 20px 20px 20px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
+                            <tr>
+                                <td style="padding-right: 10px;">
+                                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" alt="GetAIPilot Logo" width="36" height="36" style="width: 36px; height: 36px; display: block;">
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <span style="font-size: 24px; font-weight: 700; color: #111827; letter-spacing: -0.5px;">Get AI Pilot</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Titles -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 10px 40px 20px 40px; text-align: center;">
+                        <h1 style="font-size: 32px; font-weight: 700; color: #111827; margin: 0 0 5px 0;">Magic Link</h1>
+                        <h2 style="font-size: 22px; font-weight: 700; color: #065f46; margin: 0 0 20px 0;">Secure Login</h2>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            Click the button below to securely sign in to your <strong>GetAIPilot</strong> account. No password required!
+                        </p>
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 20px 0 0 0;">
+                            Or, use this verification code: <strong>{{ .Token }}</strong>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Subtext -->
+                <tr>
+                    <td align="center" class="content-padding" style="padding: 0 40px 25px 40px; text-align: center;">
+                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">
+                            If you did not request this magic link, you can safely ignore this email.
+                        </p>
+                    </td>
+                </tr>
+                <!-- Main CTA -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 30px 40px;">
+                        <a href="{{ .ConfirmationURL }}" style="display: inline-block; background-color: #065f46; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 4px; box-shadow: 0 2px 4px rgba(6, 95, 70, 0.2);">Log In Securely</a>
+                    </td>
+                </tr>
+                <!-- Fallback link -->
+                <tr>
+                    <td align="center" style="padding: 0 40px 45px 40px;">
+                        <p style="font-size:13px; color:#9ca3af; line-height:1.4; margin:0;">
+                            If the button doesn't work, copy and paste this URL into your browser:<br>
+                            <a href="{{ .ConfirmationURL }}" style="color:#065f46; word-break:break-all;">{{ .ConfirmationURL }}</a>
+                        </p>
+                    </td>
+                </tr>
+                <!-- Help Section -->
+                <tr>
+                    <td style="background-color: #f0fdf4; padding: 35px 40px; border-top: 1px solid #dcfce7; border-bottom: 1px solid #dcfce7;">
+                        <table class="feedback-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center" valign="middle" style="text-align: center;">
+                                    <h3 style="font-size: 18px; font-weight: 700; color: #111827; margin: 0 0 8px 0;">Need Help?</h3>
+                                    <p style="font-size: 13px; color: #4b5563; margin: 0 0 15px 0; line-height: 1.5;">
+                                        Check out our <a href="#" style="color:#065f46; text-decoration:none; font-weight:bold;">Help Center</a> or contact support directly if you have any questions. Call us at <strong>7777891004</strong>.
+                                    </p>
+                                    <a href="tel:7777891004" style="display: inline-block; background-color: #ffffff; color: #065f46; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 4px; border: 1px solid #065f46;">Contact Support</a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <!-- Footer Section -->
+                <tr>
+                    <td align="center" class="content-padding" style="background-color: #ffffff; padding: 45px 40px;">
+                        <h3 style="font-size: 16px; font-weight: 700; color: #111827; margin: 0 0 10px 0;">Stay Connected</h3>
+                        <p style="font-size: 13px; color: #6b7280; margin: 0 0 25px 0; line-height: 1.5;">
+                            Follow us for the latest AI automation updates and tips.
+                        </p>
+                        <table width="100%" style="max-width: 250px; margin: 0 auto;" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td align="center">
+                                    <a href="https://facebook.com/getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/facebook-new.png" width="24" alt="Facebook" /></a>
+                                    <a href="https://www.linkedin.com/company/getaipilot" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/linkedin.png" width="24" alt="LinkedIn" /></a>
+                                    <a href="https://www.instagram.com/getaipilot/" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/instagram-new.png" width="24" alt="Instagram" /></a>
+                                    <a href="https://youtube.com/@getaipilot.in" style="text-decoration: none; margin: 0 8px;"><img src="https://img.icons8.com/ios-filled/50/6b7280/youtube-play.png" width="24" alt="YouTube" /></a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p style="font-size: 12px; color: #9ca3af; margin: 25px 0 0 0;">
+                            &copy; 2026 GetAIPilot. All rights reserved.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </center>
+</body>
+</html>`
       }
     ]
   },
@@ -408,32 +790,133 @@ const DEMO_TEMPLATES = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WhatsApp Campaign Published: {{campaign_name}}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#ffffff;">
-    WhatsApp broadcast campaign {{campaign_name}} has been dispatched and delivered.
+<body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
+  <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
+    WhatsApp Campaign {{campaign_name}} was successfully dispatched.
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0;background-color:#ffffff;">
     <tr>
-      <td style="background:#064e3b;background:linear-gradient(135deg,#064e3b 0%,#0f766e 50%,#10b981 100%);padding:24px 20px;">
-        <h1 style="margin:0 0 6px 0;font-size:20px;font-weight:600;line-height:1.3;color:#ffffff;letter-spacing:-0.02em;">Broadcast Successfully Sent</h1>
-        <p style="margin:0;font-size:14px;line-height:1.55;color:#ccfbf1;">Hi {{name}}, your WhatsApp broadcast campaign <strong style="color:#ffffff;font-weight:600;">{{campaign_name}}</strong> has been dispatched and delivered.</p>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:20px;">
-        <div style="background-color:#F0FDF4;border:1px solid #BBF7D0;border-left:4px solid #059669;border-radius:8px;padding:14px 16px;margin-bottom:24px;">
-          <p style="margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#065F46;">Delivered Campaign</p>
-          <p style="margin:0 0 6px 0;font-size:16px;font-weight:700;color:#0F172A;word-break:break-word;">{{campaign_name}}</p>
-          <p style="margin:0;font-size:13px;line-height:1.5;color:#166534;">Messages have been dispatched. View delivery performance and engagement in your analytics dashboard.</p>
-        </div>
-        <div style="text-align:center;">
-          <a href="https://wb.getaipilot.in/broadcasts" style="display:inline-block;background-color:#111827;color:#ffffff;font-size:13.5px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:6px;">View Campaign Analytics</a>
-        </div>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:16px 20px;border-top:1px solid #f1f5f9;font-size:12px;color:#9ca3af;">
-        GetAiPilot &middot; GAP-WhatsApp Pilot
+      <td align="center" style="padding: 16px 0 32px 0;">
+        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
+          <!-- Header -->
+          <tr>
+            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align: middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="vertical-align: middle; padding-right: 10px;">
+                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align: middle; text-align: right;">
+                    <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">✓ DELIVERED</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Spacer -->
+          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+          <!-- Hero Banner -->
+          <tr>
+            <td style="padding: 0 16px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #10b981 100%); border-radius: 16px; overflow: hidden;">
+                <tr>
+                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
+                    <div style="margin-bottom: 10px;">
+                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">Broadcast Dispatch</span>
+                    </div>
+                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                      Broadcast Successfully Sent! 🚀
+                    </h1>
+                    <p style="margin: 0; font-size: 13.5px; color: #ccfbf1; line-height: 1.5; max-width: 460px;">
+                      Hey {{name}}, your WhatsApp broadcast campaign <strong>{{campaign_name}}</strong> has been dispatched and delivered.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Spacer -->
+          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+          <!-- Content -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 24px;">
+              <h3 style="font-weight: 700; color: #0f172a; font-size: 15px; margin: 0 0 14px 0;">Campaign Dispatch Summary:</h3>
+              
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px;">
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Campaign Name</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">{{campaign_name}}</td>
+  </tr>
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Target Audience</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Target Audience</td>
+  </tr>
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Delivery Channel</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">WhatsApp Cloud API Tier 2 (High Speed)</td>
+  </tr>
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Dispatch Status</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;"><span style="color: #059669; font-weight: 700;">✓ Completed (100%)</span></td>
+  </tr>
+              </table>
+
+              <!-- WhatsApp Chat Message Preview Bubble -->
+              <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                <span style="font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 10px;">WhatsApp Message Preview</span>
+                <div style="background: #e7fce9; border-left: 4px solid #25d366; padding: 14px; border-radius: 8px; font-size: 13.5px; color: #0f172a; line-height: 1.5;">
+                  "Hey! 🚀 Exclusive VIP early access is now live for all GetAiPilot members. Tap below to claim your early bird pass before it expires tonight!"
+                </div>
+              </div>
+
+              <!-- Metrics highlight -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px;">
+                <tr>
+                  <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase;">Sent</div>
+                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">{{sent_count}}</div>
+                  </td>
+                  <td width="5%">&nbsp;</td>
+                  <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase;">Delivered</div>
+                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">{{delivered_count}}</div>
+                  </td>
+                  <td width="5%">&nbsp;</td>
+                  <td width="33%" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
+                    <div style="font-size: 11px; color: #166534; font-weight: 700; text-transform: uppercase;">Read Rate</div>
+                    <div style="font-size: 18px; color: #15803d; font-weight: 800; margin-top: 2px;">86.4%</div>
+                  </td>
+                </tr>
+              </table>
+
+              <div style="text-align: center; margin: 28px 0 16px 0;">
+                <a href="https://wb.getaipilot.in/broadcasts" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35); white-space: nowrap;">
+                  View Live Campaign Analytics &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
+              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">GetAiPilot WhatsApp Automation &bull; SuperMailBox CPaaS</p>
+              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
   </table>
@@ -459,32 +942,116 @@ const DEMO_TEMPLATES = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Alert: WhatsApp Broadcast Failed: {{campaign_name}}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#ffffff;">
-    WhatsApp campaign {{campaign_name}} encountered an issue during execution and paused.
+<body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
+  <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
+    Alert: WhatsApp Campaign {{campaign_name}} paused due to an access token exception.
   </div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0;background-color:#ffffff;">
     <tr>
-      <td style="background:#7f1d1d;background:linear-gradient(135deg,#450a0a 0%,#7f1d1d 50%,#b91c1c 100%);padding:24px 20px;">
-        <h1 style="margin:0 0 6px 0;font-size:20px;font-weight:600;line-height:1.3;color:#ffffff;letter-spacing:-0.02em;">Broadcast Execution Failed</h1>
-        <p style="margin:0;font-size:14px;line-height:1.55;color:#fee2e2;">Hi {{name}}, your WhatsApp campaign <strong style="color:#ffffff;font-weight:600;">{{campaign_name}}</strong> encountered an issue during execution and paused.</p>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:20px;">
-        <div style="background-color:#FEF2F2;border:1px solid #FECACA;border-left:4px solid #DC2626;border-radius:8px;padding:14px 16px;margin-bottom:24px;">
-          <p style="margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#991B1B;">Affected Campaign</p>
-          <p style="margin:0 0 6px 0;font-size:16px;font-weight:700;color:#0F172A;word-break:break-word;">{{campaign_name}}</p>
-          <p style="margin:0;font-size:13px;line-height:1.5;color:#7F1D1D;">Review execution logs to resolve the error and resume sending.</p>
-        </div>
-        <div style="text-align:center;">
-          <a href="https://wb.getaipilot.in/broadcasts" style="display:inline-block;background-color:#111827;color:#ffffff;font-size:13.5px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:6px;">Check Logs &amp; Resume</a>
-        </div>
-      </td>
-    </tr>
-    <tr>
-      <td style="padding:16px 20px;border-top:1px solid #f1f5f9;font-size:12px;color:#9ca3af;">
-        GetAiPilot &middot; GAP-WhatsApp Pilot
+      <td align="center" style="padding: 16px 0 32px 0;">
+        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
+          <!-- Header -->
+          <tr>
+            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align: middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="vertical-align: middle; padding-right: 10px;">
+                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align: middle; text-align: right;">
+                    <span style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">⚠️ ATTENTION REQUIRED</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Spacer -->
+          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+          <!-- Hero Banner -->
+          <tr>
+            <td style="padding: 0 16px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #450a0a; background: linear-gradient(135deg, #450a0a 0%, #991b1b 50%, #dc2626 100%); border-radius: 16px; overflow: hidden;">
+                <tr>
+                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
+                    <div style="margin-bottom: 10px;">
+                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">Delivery Alert</span>
+                    </div>
+                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                      Broadcast Execution Failed ⚠️
+                    </h1>
+                    <p style="margin: 0; font-size: 13.5px; color: #fecaca; line-height: 1.5; max-width: 460px;">
+                      Campaign <strong>{{campaign_name}}</strong> encountered a provider issue during execution and paused.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Spacer -->
+          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+          <!-- Content -->
+          <tr>
+            <td class="mobile-padding" style="padding: 0 24px;">
+              <!-- Error Diagnostic Details Card -->
+              <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+                <span style="font-size: 12px; font-weight: 700; color: #9f1239; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">Error Diagnostic Details</span>
+                <p style="font-size: 13.5px; color: #881337; font-family: monospace; line-height: 1.5; margin: 0; background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #ffe4e6;">
+                  META_OAUTH_TOKEN_EXPIRED: The Meta WhatsApp Cloud API access token expired. Re-authentication required in Settings.
+                </p>
+              </div>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px;">
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Campaign Name</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">{{campaign_name}}</td>
+  </tr>
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Failed Contacts</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><span style="color: #dc2626; font-weight: 700;">124 / 2,500 contacts</span></td>
+  </tr>
+                
+  <tr>
+    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Current Status</td>
+    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;"><span style="color: #dc2626; font-weight: 700;">Halted (Action Required)</span></td>
+  </tr>
+              </table>
+
+              <!-- Troubleshooting Steps -->
+              <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                <h4 style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0;">Recommended Resolution Steps:</h4>
+                <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.6;">
+                  1. Refresh your Meta WhatsApp Cloud API access token in Settings > Channels.<br>
+                  2. Verify template parameters match the approved Meta WhatsApp template.<br>
+                  3. Resume the campaign queue to dispatch remaining contacts.
+                </p>
+              </div>
+
+              <div style="text-align: center; margin: 28px 0 16px 0;">
+                <a href="https://wb.getaipilot.in/broadcasts" class="cta-button" style="display: inline-block; background: #dc2626; color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35); white-space: nowrap;">
+                  Troubleshoot Campaign & Retry &rarr;
+                </a>
+              </div>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
+              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">GAP WhatsApp Automation &bull; SuperMailBox CPaaS</p>
+              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
   </table>
@@ -1670,7 +2237,7 @@ const DEMO_TEMPLATES = [
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="background-color:#f47c20; border-radius:30px;">
-                    <a href="https://getaipilot.in" style="display:inline-block; padding:16px 40px; font-size:16px; font-weight:700; color:#ffffff; text-decoration:none;">
+                    <a href="{{ConfirmationURL}}" style="display:inline-block; padding:16px 40px; font-size:16px; font-weight:700; color:#ffffff; text-decoration:none;">
                       Complete onboarding
                     </a>
                   </td>
@@ -1761,7 +2328,7 @@ async function runSeed() {
 
   // Get the product ID for getaipilot
   const { data: product } = await supabase.from('products').select('id').eq('code', 'getaipilot').single();
-  
+
   if (!product) {
     console.error('Error: Product getaipilot not found. Cannot seed templates.');
     process.exit(1);
