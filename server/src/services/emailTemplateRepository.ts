@@ -453,14 +453,12 @@ export const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
     appName: 'GetAiPilot Core',
     description: 'Triggered when a user signs up on getaipilot.in — sends the official verification link to activate their account and access their dashboard.',
     eventTrigger: 'send-auth-email (signup / confirm_email)',
-    defaultKey: 'getaipilot_confirm_email',
+    defaultKey: 'getaipilot_confirm_email_v2',
     matchKeys: [
       'getaipilot_confirm_email',
       'getaipilot_confirm_email_v2',
       'getaipilot_confirm_email_v3',
-      'getaipilot_confirm_email_v4',
-      'getaipilot_confirm_email_otp',
-      'confirm_email_otp'
+      'getaipilot_confirm_email_v4'
     ]
   },
   {
@@ -904,15 +902,14 @@ export async function setDefaultTemplateForCategory(categoryId: string, template
 
 export async function resolveCategoryDefaultTemplateKey(templateKey: string): Promise<string> {
   const cleanKey = (templateKey || '').toLowerCase().trim();
-  // Check if templateKey is a category default key, category id, or listed in matchKeys
-  const matchedCategory = CATEGORY_DEFINITIONS.find((cat) =>
-    !cat.isCatchAll && (
-      cat.id === templateKey ||
-      cat.defaultKey === templateKey ||
-      cat.matchKeys.includes(templateKey) ||
-      cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey)
-    )
-  );
+  // Check exact category id/defaultKey first, then matchKeys
+  const matchedCategory =
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.id.toLowerCase() === cleanKey || cat.defaultKey.toLowerCase() === cleanKey)
+    ) ||
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.matchKeys.includes(templateKey) || cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey))
+    );
 
   if (matchedCategory) {
     const storedDefaults = await getStoredCategoryDefaults();
@@ -940,5 +937,65 @@ export async function resolveCategoryDefaultTemplateKey(templateKey: string): Pr
   }
 
   return templateKey;
+}
+
+export async function resolveTransactionalTemplate(
+  templateKey: string,
+  variables?: Record<string, any>
+): Promise<{ id: string | null; key: string }> {
+  const raw = String(templateKey || '').trim();
+  const cleanKey = raw.toLowerCase();
+  if (!raw) return { id: null, key: 'transactional_default' };
+
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw);
+  if (isUuid) {
+    const { data } = await supabase
+      .from('email_templates')
+      .select('id, key')
+      .eq('id', raw)
+      .is('deleted_at', null)
+      .maybeSingle();
+    return { id: data?.id || raw, key: data?.key || raw };
+  }
+
+  const redirectHaystack = `${variables?.ConfirmationURL || ''} ${variables?.confirmation_url || ''} ${variables?.action_url || ''} ${variables?.redirect_to || ''}`.toLowerCase();
+  const isMobileSignup =
+    variables?.platform === 'mobile' ||
+    variables?.client === 'mobile' ||
+    variables?.source === 'mobile' ||
+    redirectHaystack.includes('getaipilot://') ||
+    redirectHaystack.includes('getaipilot%3a%2f%2f');
+
+  const isExplicitVariant = /_v\d+$/.test(cleanKey);
+  let targetCategory =
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.id.toLowerCase() === cleanKey || cat.defaultKey.toLowerCase() === cleanKey)
+    ) ||
+    (!isExplicitVariant
+      ? CATEGORY_DEFINITIONS.find(
+          (cat) => !cat.isCatchAll && cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey)
+        )
+      : undefined);
+
+  if (isMobileSignup && targetCategory?.id === 'confirm_email') {
+    targetCategory = CATEGORY_DEFINITIONS.find((cat) => cat.id === 'confirm_email_otp') || targetCategory;
+  }
+
+  const lookupIdOrKey = targetCategory
+    ? await resolveCategoryDefaultTemplateKey(targetCategory.id)
+    : raw;
+
+  const lookupIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lookupIdOrKey);
+  const { data } = await supabase
+    .from('email_templates')
+    .select('id, key')
+    .eq(lookupIsUuid ? 'id' : 'key', lookupIdOrKey)
+    .is('deleted_at', null)
+    .maybeSingle();
+
+  if (data) {
+    return { id: data.id, key: data.key };
+  }
+  return { id: null, key: raw };
 }
 
