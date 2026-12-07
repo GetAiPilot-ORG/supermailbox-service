@@ -73,11 +73,12 @@ export async function registerTemplateRoutes(fastify: FastifyInstance) {
     const compiled = await compileTemplateById(request.params.id);
     const critical = compiled.quality.filter((issue) => issue.level === 'error');
     if (critical.length > 0) throw statusError(critical[0].message, 400);
-    const marker = '<div style="padding:8px 12px;background:#fff7ed;color:#9a3412;text-align:center;font:12px Arial">Test email from SuperMailBox</div>';
+    const sampleData = request.body.sampleData || {};
+    const resolvedSubject = applyMergeTags(request.body.subject || `[TEST] ${template.subject || template.name}`, sampleData);
     const result = await sendEmail({
       to: email,
-      subject: request.body.subject || `[TEST] ${template.subject || template.name}`,
-      html: marker + applyMergeTags(compiled.html, request.body.sampleData || {}),
+      subject: resolvedSubject,
+      html: applyMergeTags(compiled.html, sampleData),
       fromName: 'SuperMailBox Test',
     });
     return result;
@@ -109,5 +110,5 @@ function checkRateLimit(email: string) {
 }
 
 function applyMergeTags(html: string, sampleData: Record<string, string>) {
-  return html.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, key) => sampleData[key] || match);
+  return html.replace(/\{\{\s*\.?\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, key) => sampleData[key] ?? match);
 }

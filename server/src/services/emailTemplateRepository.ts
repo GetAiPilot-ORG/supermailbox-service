@@ -232,11 +232,19 @@ export async function updateTemplate(id: string, rawInput: TemplateWriteInput, s
     throw error;
   }
 
+  const { data: latestVersionRow } = await supabase
+    .from('template_versions')
+    .select('version_number')
+    .eq('template_id', id)
+    .order('version_number', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const mjmlContent = input.mjmlContent ?? (existing.mjmlContent || '');
   const compiled = input.compiledHtml
     ? { html: input.compiledHtml, plainText: input.plainText || stripHtml(input.compiledHtml), errors: [] }
     : compileMjml(mjmlContent || blankMjml);
-  const nextVersion = existing.versionNumber + 1;
+  const nextVersion = Math.max(existing.versionNumber || 0, latestVersionRow?.version_number || 0) + 1;
   const patch = {
     name: input.name ?? existing.name,
     subject: input.subject ?? existing.subject,
@@ -338,7 +346,7 @@ export async function restoreTemplateVersion(templateId: string, versionId: stri
 export async function compileTemplateById(id: string) {
   const template = await getTemplate(id);
   if (!template) throw new Error('Template not found.');
-  if (template.editorType === 'react-email-editor' && template.compiledHtml) {
+  if (template.compiledHtml && template.compiledHtml.trim()) {
     const plainText = template.plainText || stripHtml(template.compiledHtml);
     return {
       html: template.compiledHtml,
@@ -369,20 +377,30 @@ export async function compileTemplateById(id: string) {
 }
 
 async function createVersion(templateId: string, template: any, reason: string) {
-  const { error } = await supabase.from('template_versions').insert({
-    template_id: templateId,
-    workspace_id: DEFAULT_WORKSPACE_ID,
-    version_number: template.versionNumber,
-    subject: template.subject || 'Untitled',
-    html_source: template.compiledHtml || '',
-    mjml_source: template.mjmlContent || '',
-    project_json: template.projectJson || {},
-    plain_text: template.plainText || '',
-    status: reason === 'manual' ? 'approved' : 'draft',
-    created_by: 'Admin',
-    save_reason: reason,
-  });
+  const { data: insertedVersion, error } = await supabase
+    .from('template_versions')
+    .insert({
+      template_id: templateId,
+      workspace_id: DEFAULT_WORKSPACE_ID,
+      version_number: template.versionNumber,
+      subject: template.subject || 'Untitled',
+      html_source: template.compiledHtml || '',
+      mjml_source: template.mjmlContent || '',
+      project_json: template.projectJson || {},
+      plain_text: template.plainText || '',
+      status: reason === 'manual' ? 'approved' : 'draft',
+      created_by: 'Admin',
+      save_reason: reason,
+    })
+    .select('id')
+    .single();
   if (error) throw error;
+  if (insertedVersion?.id) {
+    await supabase
+      .from('email_templates')
+      .update({ current_version_id: insertedVersion.id })
+      .eq('id', templateId);
+  }
 }
 
 async function listLegacyTemplates() {

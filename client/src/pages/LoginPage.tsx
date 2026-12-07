@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Shield, Lock, ArrowRight, Loader2 } from 'lucide-react';
+import { Shield, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { ApiService } from '../services/api';
 
 interface LoginPageProps {
@@ -9,6 +9,7 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -80,7 +81,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 <Lock size={18} />
               </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 placeholder="Admin Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -90,7 +91,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                   background: '#F8FAFC',
                   border: '1px solid #CBD5E1',
                   borderRadius: '12px',
-                  padding: '14px 16px 14px 44px',
+                  padding: '14px 44px 14px 44px',
                   color: '#0F172A',
                   fontSize: '15px',
                   outline: 'none',
@@ -100,6 +101,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 onFocus={(e) => e.target.style.borderColor = '#0D4F3C'}
                 onBlur={(e) => e.target.style.borderColor = '#CBD5E1'}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  right: '14px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '4px',
+                  cursor: 'pointer',
+                  color: '#64748B',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
           </div>
 

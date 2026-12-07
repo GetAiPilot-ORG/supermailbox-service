@@ -5,7 +5,7 @@ import { enqueueCampaignJobs, enqueueTransactionalJob, campaignQueue } from '../
 import type { BroadcastRequestPayload, CampaignJobPayload } from '../types.js';
 import { supabase } from '../supabase.js';
 import { checkSuppression } from '../services/suppression.js';
-import { renderTemplate } from '../services/templates.js';
+import { renderTemplate, resolveEffectiveTemplateKey } from '../services/templates.js';
 import { generateSupabaseVerificationLink, isSupabaseAuthLinkConfigured, shouldGenerateSupabaseVerificationLink } from '../services/authLinks.js';
 
 // Live campaign registry (backed by Supabase)
@@ -399,9 +399,11 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       });
     }
 
+    const effectiveTemplateKey = resolveEffectiveTemplateKey(templateKey || 'transactional_default', variables || {});
+
     let resolvedProductCode = productCode || variables?.productCode;
     if (!resolvedProductCode) {
-      const tk = String(templateKey || '').toLowerCase();
+      const tk = String(effectiveTemplateKey || '').toLowerCase();
       if (tk.includes('whatsapp') || tk.includes('wap_') || tk === 'broadcast_success') {
         resolvedProductCode = 'gap_whatsapp';
       } else {
@@ -465,7 +467,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       const { data: templateRow } = await supabase
         .from('email_templates')
         .select('id')
-        .eq('key', templateKey || 'transactional_default')
+        .eq('key', effectiveTemplateKey)
         .limit(1)
         .maybeSingle();
 
@@ -535,7 +537,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         campaignId: sourceCampaignId ? `camp_db_${sourceCampaignId}` : 'tx_instant',
         recipientEmail: to,
         recipientName: variables?.full_name || variables?.userName || to.split('@')[0],
-        templateKey: templateKey || 'transactional_default',
+        templateKey: effectiveTemplateKey,
         productCode: resolvedProductCode,
         variables: variables || {}
       });
@@ -543,7 +545,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
       fastify.log.info(`[Transactional Engine] Enqueued high-priority job [${jobId}] into BullMQ for ${to}`);
     } catch (err) {
       fastify.log.warn(`[Transactional Engine] BullMQ offline, falling back to direct send for ${to}`);
-      const { subject, html } = await renderTemplate(templateKey || 'transactional_default', variables || {});
+      const { subject, html } = await renderTemplate(effectiveTemplateKey, variables || {});
       const sendResult = await sendEmail({ to, subject, html });
       if (dbEmailJobId && dbEmailJobId !== finalIdempotencyKey) {
         await supabase

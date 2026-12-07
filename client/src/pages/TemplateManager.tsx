@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Plus, X, Edit2, Layers, Search, Clock, FileText, Trash2, ArrowRight, CheckCircle2, ShieldCheck, Mail, Layout, Tag, Bell, Newspaper, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Template } from '../services/api';
+import { attachOtpClickToCopy } from '../features/email-templates/utils/otpPreviewCopy';
 
 const PREBUILT_TEMPLATES = [
   {
@@ -581,8 +582,37 @@ const PREBUILT_TEMPLATES = [
 
 const AutoScalingPreview = ({ html }: { html: string }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const iframeRef = React.useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(1);
   const [contentHeight, setContentHeight] = useState(600);
+  const [copiedOtp, setCopiedOtp] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!copiedOtp) return;
+    const timer = window.setTimeout(() => setCopiedOtp(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copiedOtp]);
+
+  React.useEffect(() => {
+    let attempts = 0;
+    const bind = () => {
+      attempts += 1;
+      try {
+        const doc = iframeRef.current?.contentWindow?.document;
+        if (doc && doc.body) {
+          attachOtpClickToCopy(doc, (otp) => setCopiedOtp(otp));
+        }
+      } catch {
+        // Ignore frame errors
+      }
+    };
+    bind();
+    const interval = window.setInterval(() => {
+      bind();
+      if (attempts >= 30) window.clearInterval(interval);
+    }, 80);
+    return () => window.clearInterval(interval);
+  }, [html]);
 
   const updateScale = React.useCallback(() => {
     if (containerRef.current) {
@@ -603,7 +633,25 @@ const AutoScalingPreview = ({ html }: { html: string }) => {
   }, [updateScale]);
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
+    <div ref={containerRef} style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
+      {copiedOtp && (
+        <div style={{
+          position: 'absolute',
+          bottom: '12px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          background: '#065F46',
+          color: '#FFFFFF',
+          fontSize: '12px',
+          fontWeight: 600,
+          padding: '6px 12px',
+          borderRadius: '999px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+        }}>
+          Copied OTP: {copiedOtp}
+        </div>
+      )}
       <div style={{ 
         width: `${100 / scale}%`, 
         height: contentHeight,
@@ -613,6 +661,7 @@ const AutoScalingPreview = ({ html }: { html: string }) => {
         justifyContent: 'center'
       }}>
         <iframe 
+          ref={iframeRef}
           title="Template Preview" 
           srcDoc={html} 
           style={{ width: '100%', height: '100%', border: 'none' }} 
@@ -620,6 +669,7 @@ const AutoScalingPreview = ({ html }: { html: string }) => {
              try {
                const doc = e.currentTarget.contentWindow?.document;
                if (doc) {
+                  attachOtpClickToCopy(doc, (otp) => setCopiedOtp(otp));
                   // small delay to ensure styles and images affect scrollHeight
                   setTimeout(() => {
                     const height = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
