@@ -142,5 +142,5 @@ function checkRateLimit(email: string) {
 }
 
 function applyMergeTags(html: string, sampleData: Record<string, string>) {
-  return html.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, key) => sampleData[key] || match);
+  return html.replace(/\{\{\s*\.?\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, key) => sampleData[key] ?? match);
 }

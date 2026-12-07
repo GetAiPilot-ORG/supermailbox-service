@@ -10,20 +10,30 @@ const DEMO_TEMPLATES = [
         version_number: 3,
         status: 'live',
         created_by: 'Tanishq (DevOps)',
-        subject: 'Receipt for your SupermailBox payment ({{invoice_id}})',
-        html_source: `<div style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; background: #0e0e10; color: #e5e1e4; padding: 40px; border-radius: 16px; border: 1px solid #2a2a2c;">
-  <div style="text-align: center; margin-bottom: 30px;">
-    <div style="display: inline-block; background: #6366f1; color: white; padding: 12px 24px; border-radius: 999px; font-weight: bold; font-size: 18px; letter-spacing: -0.5px;">⚡ SupermailBox</div>
-  </div>
-  <h2 style="color: #ffffff; font-size: 24px; margin-bottom: 16px;">Payment Confirmed</h2>
-  <p style="color: #c7c4d7; font-size: 16px; line-height: 1.6;">Hi <strong>{{name}}</strong>,</p>
-  <p style="color: #c7c4d7; font-size: 16px; line-height: 1.6;">We have successfully processed your payment of <strong style="color: #4edea3;">{{amount}}</strong> for invoice <code style="background: #201f21; padding: 2px 8px; border-radius: 4px; color: #c0c1ff;">{{invoice_id}}</code>.</p>
-  <div style="background: #1c1b1d; padding: 20px; border-radius: 12px; margin: 24px 0; border-left: 4px solid #6366f1;">
-    <p style="margin: 0; font-size: 14px; color: #908fa0;">Current Wallet Balance:</p>
-    <p style="margin: 4px 0 0; font-size: 22px; font-weight: bold; color: #ffffff;">{{wallet_balance}}</p>
-  </div>
-  <p style="color: #908fa0; font-size: 13px; text-align: center; margin-top: 40px; border-top: 1px solid #201f21; padding-top: 20px;">Sent via SupermailBox CPaaS Infrastructure &bull; Metabull Universe</p>
-</div>`
+        subject: 'Payment Confirmed',
+        html_source: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; padding: 0; background-color: #ffffff; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <tr>
+    <td style="padding: 28px 20px;">
+      <div style="padding-bottom: 14px; border-bottom: 1px solid #E2E8F0; margin-bottom: 20px;">
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #4F46E5;">SupermailBox</span>
+      </div>
+      <h1 style="margin: 0 0 12px; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; color: #0F172A;">Payment Confirmed</h1>
+      <p style="margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: #334155;">Hi <strong style="color: #0F172A;">{{name}}</strong>,</p>
+      <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.65; color: #475569;">We have successfully processed your payment of <strong style="color: #047857;">{{amount}}</strong> for invoice <span style="display: inline-block; background-color: #F1F5F9; color: #0F172A; padding: 2px 8px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 600;">{{invoice_id}}</span>.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #4F46E5; border-radius: 8px; margin-bottom: 26px;">
+        <tr>
+          <td style="padding: 16px 18px;">
+            <p style="margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #64748B;">Current Wallet Balance</p>
+            <p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #0F172A; word-break: break-word; overflow-wrap: anywhere;">{{wallet_balance}}</p>
+          </td>
+        </tr>
+      </table>
+      <div style="border-top: 1px solid #E2E8F0; padding-top: 16px;">
+        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #94A3B8;">Sent via SupermailBox Infrastructure</p>
+      </div>
+    </td>
+  </tr>
+</table>`
       }
     ]
   },
@@ -439,14 +449,33 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Elena Rostova',
-        subject: 'Welcome to SupermailBox CPaaS Infrastructure, {{name}}! 🚀',
-        html_source: `<div style="font-family: Inter, sans-serif; max-width: 600px; margin: 0 auto; background: #0a0a0c; color: #e5e1e4; padding: 40px; border-radius: 16px; border: 1px solid #6366f1;">
-  <h1 style="color: #ffffff; font-size: 28px;">Welcome aboard, {{name}}!</h1>
-  <p style="color: #c7c4d7; font-size: 16px;">You are now enrolled in the <strong style="color: #6ffbbe;">{{plan}}</strong> tier. You have full access to our global transactional email routing engines and 99.99% SLA queues.</p>
-  <div style="margin: 32px 0; text-align: center;">
-    <a href="{{setup_url}}" style="display: inline-block; background: #6366f1; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;">Open Developer Console &rarr;</a>
-  </div>
-</div>`
+        subject: 'Welcome Aboard',
+        html_source: `<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; padding: 0; background-color: #ffffff; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <tr>
+    <td style="padding: 28px 20px;">
+      <div style="margin-bottom: 14px;">
+        <span style="display: inline-block; white-space: nowrap; background-color: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;">Workspace Ready</span>
+      </div>
+      <h1 style="margin: 0 0 10px; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; color: #0F172A;">Welcome aboard, {{name}}</h1>
+      <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.65; color: #475569;">You are now enrolled in the <strong style="color: #4338CA; font-weight: 600;">{{plan}}</strong> tier. You have full access to our global transactional email routing engines and 99.99% SLA queues.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 24px;">
+        <tr>
+          <td style="padding: 14px 18px;">
+            <p style="margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B;">Active Plan</p>
+            <p style="margin: 0; font-size: 16px; font-weight: 600; color: #0F172A; word-break: break-word;">{{plan}}</p>
+          </td>
+        </tr>
+      </table>
+      <div style="margin-bottom: 26px;">
+        <a href="{{setup_url}}" style="display: inline-block; background-color: #0F172A; color: #FFFFFF; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: -0.01em;">Open Developer Console</a>
+      </div>
+      <div style="border-top: 1px solid #E2E8F0; padding-top: 16px;">
+        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #94A3B8;"><a href="{{unsubscribe_url}}" style="color: #64748B; text-decoration: underline;">Unsubscribe</a></p>
+      </div>
+    </td>
+  </tr>
+</table>`
       }
     ]
   },
@@ -459,7 +488,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Admin',
-        subject: 'Verify your GetAiPilot Account',
+        subject: 'Verify Your Account',
         html_source: `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 
@@ -715,17 +744,12 @@ const DEMO_TEMPLATES = [
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 12px;">
                 <tr>
                   <td style="padding: 0 6px;">
-                    <a href="https://twitter.com" target="_blank" style="text-decoration: none;">
-                      <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/22.png" width="36" height="36" style="display: block; border-radius: 10px;" alt="Twitter">
-                    </a>
-                  </td>
-                  <td style="padding: 0 6px;">
-                    <a href="https://linkedin.com" target="_blank" style="text-decoration: none;">
+                    <a href="https://www.linkedin.com/company/getaipilot/" target="_blank" style="text-decoration: none;">
                       <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/23.png" width="36" height="36" style="display: block; border-radius: 10px;" alt="LinkedIn">
                     </a>
                   </td>
                   <td style="padding: 0 6px;">
-                    <a href="https://instagram.com" target="_blank" style="text-decoration: none;">
+                    <a href="https://www.instagram.com/getaipilot" target="_blank" style="text-decoration: none;">
                       <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/24.png" width="36" height="36" style="display: block; border-radius: 10px;" alt="Instagram">
                     </a>
                   </td>
@@ -758,31 +782,19 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'GAP WhatsApp Engine',
-        subject: 'WhatsApp Campaign Published: {{campaign_name}} 🚀',
+        subject: 'Campaign Published',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsApp Campaign Published</title>
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
-    table { border-collapse: collapse !important; }
-    @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
-      .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
-      .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
-    }
-  </style>
+  <title>WhatsApp Campaign Published: {{campaign_name}}</title>
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
     WhatsApp Campaign {{campaign_name}} was successfully dispatched.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0;background-color:#ffffff;">
     <tr>
       <td align="center" style="padding: 16px 0 32px 0;">
         <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
@@ -922,31 +934,19 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'GAP WhatsApp Engine',
-        subject: '⚠️ Alert: WhatsApp Broadcast Failed - {{campaign_name}}',
+        subject: 'Broadcast Failed Alert',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alert: WhatsApp Broadcast Failed</title>
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
-    table { border-collapse: collapse !important; }
-    @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
-      .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
-      .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
-    }
-  </style>
+  <title>Alert: WhatsApp Broadcast Failed: {{campaign_name}}</title>
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
     Alert: WhatsApp Campaign {{campaign_name}} paused due to an access token exception.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0;background-color:#ffffff;">
     <tr>
       <td align="center" style="padding: 16px 0 32px 0;">
         <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
@@ -1069,7 +1069,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'GAP WhatsApp Engine',
-        subject: 'You are invited to join GAP WhatsApp Automation as {{role}}',
+        subject: 'Team Invitation',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1078,126 +1078,64 @@ const DEMO_TEMPLATES = [
   <title>Team Invitation for WhatsApp Automation</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
+      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; white-space: normal !important; }
     }
   </style>
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    You are invited to join the GetAiPilot Growth Team on WhatsApp Automation as Marketing Manager.
+    You are invited to join the Growth Team on WhatsApp Automation as Marketing Manager.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #059669 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">👥 TEAM INVITATION</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #059669 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">WhatsApp Workspace</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      You are Invited to the Team! 🎉
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #dcfce7; line-height: 1.5; max-width: 460px;">
-                      You have been invited to join the <strong>GetAiPilot Growth Team</strong> as an official <strong>Marketing Manager</strong>.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <h3 style="font-weight: 700; color: #0f172a; font-size: 15px; margin: 0 0 14px 0;">Invitation & Credentials:</h3>
-              
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px;">
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Workspace Name</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">GetAiPilot Growth Team</td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Assigned Role</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><span style="color: #059669; font-weight: 700;">Marketing Manager</span></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Temporary Access Key</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><code style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-family: monospace;">GAP-SEC-9284</code></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Invitation Validity</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;"><span style="color: #059669; font-weight: 600;">24 hours from issuance</span></td>
-  </tr>
-              </table>
-
-              <!-- What you can access -->
-              <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
-                <h4 style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin: 0 0 10px 0;">Your Role Permissions Include:</h4>
-                <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.6;">
-                  &bull; <strong>Multi-Agent Shared Inbox:</strong> Manage customer live chats and assign conversations.<br>
-                  &bull; <strong>Campaign Broadcasting:</strong> Schedule and monitor verified WhatsApp marketing blasts.<br>
-                  &bull; <strong>AI Bot Orchestration:</strong> Review automated agent responses and contact synchronizations.
-                </p>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://wb.getaipilot.in/auth/join" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35); white-space: nowrap;">
-                  Accept Invitation & Set Password &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">GetAiPilot WhatsApp Automation &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                You are Invited to the Team!
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #dcfce7; line-height: 1.5; max-width: 520px;">
+                You have been invited to join the <strong>Growth Team</strong> as an official <strong>Marketing Manager</strong>.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <!-- What you can access -->
+        <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          <h4 style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin: 0 0 10px 0;">Your Role Permissions Include:</h4>
+          <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.6;">
+            &bull; <strong>Multi-Agent Shared Inbox:</strong> Manage customer live chats and assign conversations.<br>
+            &bull; <strong>Campaign Broadcasting:</strong> Schedule and monitor verified WhatsApp marketing blasts.<br>
+            &bull; <strong>AI Bot Orchestration:</strong> Review automated agent responses and contact synchronizations.
+          </p>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://wb.getaipilot.in/auth/join" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 28px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);">
+            Accept Invitation &amp; Set Password &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">WhatsApp Automation &bull; SuperMailBox CPaaS</p>
       </td>
     </tr>
   </table>
@@ -1215,157 +1153,130 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'GAP_WHATSAPP Bot',
-        subject: 'Welcome to GetAiPilot on WhatsApp!',
+        subject: 'WhatsApp Automation Welcome',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to GetAiPilot on WhatsApp!</title>
+  <title>Welcome to WhatsApp Automation</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
+      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; }
     }
   </style>
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    Welcome to GetAiPilot WhatsApp Automation. Deploy 24/7 AI chat agents, broadcast campaigns, and sync contacts seamlessly.
+    Welcome to WhatsApp Automation. Deploy 24/7 AI chat agents, broadcast campaigns, and sync contacts seamlessly.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #10b981 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">💬 CLOUD API READY</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #0d9488 50%, #10b981 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">GetAiPilot Ecosystem</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      Automate WhatsApp at Scale! 💬
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #ccfbf1; line-height: 1.5; max-width: 460px;">
-                      Your WhatsApp Automation engine is configured. Connect your number, launch AI bots, and engage customers 24/7.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <h3 style="font-weight: 700; color: #0f172a; font-size: 16px; margin: 0 0 16px 0;">3 Steps to Launch Your WhatsApp Automation:</h3>
-              
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/16.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">1. Connect WhatsApp Cloud API</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Bind your official Meta Business Cloud API number or scan QR to activate instant webhook listening.</p>
-      </td>
-    </tr>
-  </table>
-  <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/robo.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">2. Deploy 24/7 AI Auto-Replies</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Train AI agents with your company knowledge base to handle FAQs, bookings, and customer support.</p>
-      </td>
-    </tr>
-  </table>
-  <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 4px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/18.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">3. Broadcast High-Converting Campaigns</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Send template-approved broadcasts and rich catalog notifications to thousands of opted-in contacts.</p>
-      </td>
-    </tr>
-  </table>
-  
-
-              <!-- Feature Highlight Box -->
-              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px 20px; margin-top: 20px;">
-                <h4 style="font-size: 14px; font-weight: 700; color: #166534; margin: 0 0 6px 0;">🚀 Built-in Growth Engines:</h4>
-                <p style="font-size: 13px; color: #15803d; margin: 0; line-height: 1.5;">
-                  &bull; <strong>Telesub Monetization:</strong> Collect subscription payments and manage paid member channels.<br>
-                  &bull; <strong>Ecosystem Contact Sync:</strong> Automatically push leads from WhatsApp conversations directly to your CRM.
-                </p>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://wb.getaipilot.in/dashboard" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35); white-space: nowrap;">
-                  Launch WhatsApp Dashboard &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">GetAiPilot WhatsApp Automation &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                Automate WhatsApp at Scale!
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #ccfbf1; line-height: 1.5; max-width: 520px;">
+                Your WhatsApp Automation engine is configured. Connect your number, launch AI bots, and engage customers 24/7.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <h3 style="font-weight: 700; color: #0f172a; font-size: 16px; margin: 0 0 18px 0;">3 Steps to Launch Your WhatsApp Automation:</h3>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #ecfdf5; border-radius: 10px;">
+                    <img src="https://img.icons8.com/color/48/whatsapp--v1.png" width="22" height="22" alt="WhatsApp API" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">1. Connect WhatsApp Cloud API</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Bind your official Meta Business Cloud API number or scan QR to activate instant webhook listening.</p>
+            </td>
+          </tr>
+        </table>
+        <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #ecfdf5; border-radius: 10px;">
+                    <img src="https://img.icons8.com/fluency/48/bot.png" width="22" height="22" alt="AI Auto-Replies" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">2. Deploy 24/7 AI Auto-Replies</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Train AI agents with your company knowledge base to handle FAQs, bookings, and customer support.</p>
+            </td>
+          </tr>
+        </table>
+        <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 4px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #ecfdf5; border-radius: 10px;">
+                    <img src="https://img.icons8.com/fluency/48/megaphone.png" width="22" height="22" alt="Broadcast" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">3. Broadcast High-Converting Campaigns</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Send template-approved broadcasts and rich catalog notifications to thousands of opted-in contacts.</p>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Feature Highlight Box -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px 20px; margin-top: 20px;">
+          <h4 style="font-size: 14px; font-weight: 700; color: #166534; margin: 0 0 6px 0;">Built-in Growth Engines:</h4>
+          <p style="font-size: 13px; color: #15803d; margin: 0; line-height: 1.5;">
+            &bull; <strong>Telesub Monetization:</strong> Collect subscription payments and manage paid member channels.<br>
+            &bull; <strong>Ecosystem Contact Sync:</strong> Automatically push leads from WhatsApp conversations directly to your CRM.
+          </p>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://wb.getaipilot.in/dashboard" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);">
+            Launch WhatsApp Dashboard &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">WhatsApp Automation &bull; SuperMailBox CPaaS</p>
       </td>
     </tr>
   </table>
@@ -1383,7 +1294,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'GAP_WHATSAPP Bot',
-        subject: 'Your WhatsApp Security Code: {{otp_code}}',
+        subject: 'WhatsApp Security Code',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1392,132 +1303,78 @@ const DEMO_TEMPLATES = [
   <title>Your WhatsApp Verification Code</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .otp-display { font-size: 30px !important; letter-spacing: 6px !important; }
+      .otp-display { font-size: 20px !important; letter-spacing: 3px !important; padding: 10px 14px !important; }
     }
   </style>
 </head>
 <body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    Your GetAiPilot WhatsApp verification code is 849 204. Valid for 10 minutes.
+    Your WhatsApp verification code is 849204. Valid for 10 minutes.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #10b981 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="GetAiPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">getaipilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">🔒 SECURE AUTH</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #064e3b; background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #10b981 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">WhatsApp Automation</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      Your Security Verification Code
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.5; max-width: 440px;">
-                      Use this one-time code to authenticate your WhatsApp Business API session and connect your workspace.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px;">
-                <p style="font-size: 13px; color: #64748b; margin: 0 0 12px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">One-Time Verification Code</p>
-                <div class="otp-display" style="background: #064e3b; color: #34d399; font-size: 34px; font-weight: 800; letter-spacing: 8px; font-family: monospace; padding: 14px 24px; border-radius: 10px; display: inline-block; border: 1px solid #047857; margin-bottom: 12px;">
-                  849 204
-                </div>
-                <p style="font-size: 12.5px; color: #64748b; margin: 0;">
-                  ⏱️ <strong>Valid for 10 minutes</strong> &bull; Single-use only
-                </p>
-              </div>
-
-              <!-- Security Tips Box -->
-              <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                  <tr>
-                    <td width="24" style="vertical-align: top; font-size: 16px; width: 24px;">🛡️</td>
-                    <td style="vertical-align: top; padding-left: 10px; font-size: 13px; color: #92400e; line-height: 1.45;">
-                      <strong>Security Advisory:</strong> Never share this verification code with anyone. GetAiPilot representatives will never contact you to ask for your OTP or login credentials.
-                    </td>
-                  </tr>
-                </table>
-              </div>
-
-              <!-- Security Audit Details -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; margin-bottom: 20px;">
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Service</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">GAP WhatsApp Engine Cloud API</td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Action</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Account Authentication & Device Binding</td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Security Standard</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;">End-to-End Encrypted Session</td>
-  </tr>
-              </table>
-
-              <div style="text-align: center; margin: 24px 0 12px 0;">
-                <a href="https://wb.getaipilot.in/security" style="display: inline-block; background: #065f46; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 11px 28px; border-radius: 8px;">
-                  Manage Account Security &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">GetAiPilot WhatsApp Automation &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                Your Security Verification Code
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.5; max-width: 520px;">
+                Use this one-time code to authenticate your WhatsApp Business API session and connect your workspace.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px 16px; text-align: center; margin-bottom: 20px;">
+          <p style="font-size: 13px; color: #64748b; margin: 0 0 12px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">One-Time Verification Code</p>
+          <div class="otp-display" data-otp-copy="true" title="Click to select OTP" style="background: #064e3b; color: #34d399; font-size: 30px; font-weight: 800; letter-spacing: 5px; font-family: monospace; padding: 12px 24px; border-radius: 10px; display: inline-block; border: 1px solid #047857; margin-bottom: 12px; white-space: nowrap; cursor: pointer; user-select: all; -webkit-user-select: all; -moz-user-select: all;">
+            849204
+          </div>
+          <p style="font-size: 12.5px; color: #64748b; margin: 0;">
+            <strong>Valid for 10 minutes</strong> &bull; Single-use only
+          </p>
+        </div>
+
+        <!-- Security Tips Box -->
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="24" style="vertical-align: top; width: 24px; padding-top: 2px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </td>
+              <td style="vertical-align: top; padding-left: 10px; font-size: 13px; color: #92400e; line-height: 1.45;">
+                <strong>Security Advisory:</strong> Never share this verification code with anyone. Our representatives will never contact you to ask for your OTP or login credentials.
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://wb.getaipilot.in/security" style="display: inline-block; background: #065f46; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; padding: 11px 28px; border-radius: 8px;">
+            Manage Account Security &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">WhatsApp Automation &bull; SuperMailBox CPaaS</p>
       </td>
     </tr>
   </table>
@@ -1535,7 +1392,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'SocialPilot Engine',
-        subject: 'New Social Account Connected: {{platform}}',
+        subject: 'Social Account Connected',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1544,14 +1401,13 @@ const DEMO_TEMPLATES = [
   <title>Social Account Connected</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
+      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; }
     }
   </style>
 </head>
@@ -1559,111 +1415,50 @@ const DEMO_TEMPLATES = [
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
     Your Instagram account (@getaipilot_official) has been successfully connected to SocialPilot.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="SocialPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">socialpilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">✓ CONNECTED</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">Channel Integration</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      New Channel Active & Linked! 🔗
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #dbeafe; line-height: 1.5; max-width: 460px;">
-                      Your <strong>Instagram Business</strong> account (@getaipilot_official) has been authorized and is ready for automated broadcasting.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <h3 style="font-weight: 700; color: #0f172a; font-size: 15px; margin: 0 0 14px 0;">Account Connection Details:</h3>
-              
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px;">
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Platform</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">Instagram Business</td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Account Handle</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><strong style="color: #2563eb;">@getaipilot_official</strong></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Publishing Status</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><span style="color: #059669; font-weight: 700;">✓ Active & Synchronized</span></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Permissions Granted</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;">Feed Posts, Stories, Reels, AutoDM</td>
-  </tr>
-              </table>
-
-              <!-- Next Steps Box -->
-              <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
-                <h4 style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0;">Next Recommended Actions:</h4>
-                <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.6;">
-                  1. Schedule your first draft campaign in the SocialPilot composer.<br>
-                  2. Configure AutoDM keyword triggers to automatically capture leads from comments.<br>
-                  3. Track post performance metrics and engagement in the analytics tab.
-                </p>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://social.getaipilot.in/accounts" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); white-space: nowrap;">
-                  Manage Connected Accounts &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">SocialPilot Engine &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                New Channel Active &amp; Linked!
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #dbeafe; line-height: 1.5; max-width: 520px;">
+                Your <strong>Instagram Business</strong> account (@getaipilot_official) has been authorized and is ready for automated broadcasting.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <!-- Next Steps Box -->
+        <div style="background: #ffffff; border: 1px solid #f1f5f9; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          <h4 style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin: 0 0 8px 0;">Next Recommended Actions:</h4>
+          <p style="font-size: 13px; color: #475569; margin: 0; line-height: 1.6;">
+            1. Schedule your first draft campaign in the SocialPilot composer.<br>
+            2. Configure AutoDM keyword triggers to automatically capture leads from comments.<br>
+            3. Track post performance metrics and engagement in the analytics tab.
+          </p>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://social.getaipilot.in/accounts" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+            Manage Connected Accounts &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">SocialPilot Engine &bull; SuperMailBox CPaaS</p>
       </td>
     </tr>
   </table>
@@ -1681,7 +1476,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'SocialPilot Auth',
-        subject: 'Welcome to SocialPilot! 🚀',
+        subject: 'Welcome to SocialPilot',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1690,14 +1485,13 @@ const DEMO_TEMPLATES = [
   <title>Welcome to SocialPilot</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
+      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; white-space: normal !important; }
     }
   </style>
 </head>
@@ -1705,134 +1499,122 @@ const DEMO_TEMPLATES = [
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
     Welcome to SocialPilot! Connect Instagram, LinkedIn, Twitter, Facebook, and YouTube with AI auto-publishing.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #312e81 50%, #6366f1 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="SocialPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">socialpilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #eef2ff; border: 1px solid #c7d2fe; color: #4338ca; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">🚀 SOCIAL SUITE</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #312e81 50%, #6366f1 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">All-in-One Publishing</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      Welcome to SocialPilot! 🎉
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #c7d2fe; line-height: 1.5; max-width: 460px;">
-                      Your multi-channel social broadcasting command center is ready. Start publishing, scheduling, and automating post campaigns in seconds.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <h3 style="font-weight: 700; color: #0f172a; font-size: 16px; margin: 0 0 16px 0;">Here is what you can do right now:</h3>
-              
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/34.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">1. Connect Social Channels</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Link Instagram, LinkedIn, 𝕏 Twitter, Facebook, and YouTube in one click with official OAuth.</p>
-      </td>
-    </tr>
-  </table>
-  <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/18.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">2. AI Caption & Scheduling Studio</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Draft engaging posts with AI assistance, generate hashtags, and schedule multi-channel blasts.</p>
-      </td>
-    </tr>
-  </table>
-  <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
-              
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 4px;">
-    <tr>
-      <td width="48" style="vertical-align: top; width: 48px; min-width: 48px;">
-        <div style="width: 40px; min-width: 40px; height: 40px; min-height: 40px; background-color: #f1f5f9; border-radius: 10px; text-align: center; display: table-cell; vertical-align: middle;">
-          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/5.png" width="20" height="20" style="display: block; margin: 0 auto; width: 20px; height: 20px;" alt="Icon">
-        </div>
-      </td>
-      <td style="vertical-align: top; padding-left: 12px;">
-        <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">3. Enable AutoDM Lead Generation</h4>
-        <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Turn comments into customers by automatically sending direct messages when users interact with your posts.</p>
-      </td>
-    </tr>
-  </table>
-  
-
-              <!-- Supported Networks Badge Row -->
-              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-top: 20px; text-align: center;">
-                <span style="font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 10px;">Supported Platforms</span>
-                <span style="background: #fce7f3; color: #be185d; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin: 2px; display: inline-block;">📸 Instagram</span>
-                <span style="background: #e0e7ff; color: #3730a3; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin: 2px; display: inline-block;">💼 LinkedIn</span>
-                <span style="background: #f1f5f9; color: #0f172a; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin: 2px; display: inline-block;">𝕏 Twitter</span>
-                <span style="background: #dbeafe; color: #1d4ed8; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin: 2px; display: inline-block;">📘 Facebook</span>
-                <span style="background: #fee2e2; color: #b91c1c; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin: 2px; display: inline-block;">▶️ YouTube</span>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://social.getaipilot.in/dashboard" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); white-space: nowrap;">
-                  Launch SocialPilot Dashboard &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">SocialPilot &bull; SuperMailBox Infrastructure</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                Welcome to SocialPilot!
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #c7d2fe; line-height: 1.5; max-width: 520px;">
+                Your multi-channel social broadcasting command center is ready. Start publishing, scheduling, and automating post campaigns in seconds.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <h3 style="font-weight: 700; color: #0f172a; font-size: 16px; margin: 0 0 18px 0;">Here is what you can do right now:</h3>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #eef2ff; border-radius: 10px;">
+                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/34.png" width="22" height="22" alt="Connect Channels" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">1. Connect Social Channels</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Link Instagram, LinkedIn, X (Twitter), Facebook, and YouTube in one click with official OAuth.</p>
+            </td>
+          </tr>
+        </table>
+        <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #eef2ff; border-radius: 10px;">
+                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/18.png" width="22" height="22" alt="AI Studio" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">2. AI Caption &amp; Scheduling Studio</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Draft engaging posts with AI assistance, generate hashtags, and schedule multi-channel blasts.</p>
+            </td>
+          </tr>
+        </table>
+        <div style="border-bottom: 1px solid #f1f5f9; margin: 12px 0;"></div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 4px;">
+          <tr>
+            <td width="44" style="vertical-align: top; width: 44px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" style="width: 40px; height: 40px; background-color: #eef2ff; border-radius: 10px;">
+                    <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/5.png" width="22" height="22" alt="AutoDM" style="display:block; margin:0 auto; width:22px; height:22px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td style="vertical-align: top; padding-left: 12px;">
+              <h4 style="font-weight: 700; color: #0f172a; font-size: 14.5px; margin: 0 0 2px 0; line-height: 1.3;">3. Enable AutoDM Lead Generation</h4>
+              <p style="font-size: 13px; color: #64748b; margin: 0; line-height: 1.45;">Turn comments into customers by automatically sending direct messages when users interact with your posts.</p>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Supported Networks Row (Icons Only, No Background or Text) -->
+        <div style="border-top: 1px solid #f1f5f9; padding: 20px 0 4px 0; margin-top: 20px; text-align: center;">
+          <span style="font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 14px;">Supported Platforms</span>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
+            <tr>
+              <td style="padding: 0 8px;">
+                <img src="https://img.icons8.com/fluency/48/instagram-new.png" width="28" height="28" alt="Instagram" style="display: block; width: 28px; height: 28px;" />
+              </td>
+              <td style="padding: 0 8px;">
+                <img src="https://img.icons8.com/color/48/linkedin.png" width="28" height="28" alt="LinkedIn" style="display: block; width: 28px; height: 28px;" />
+              </td>
+              <td style="padding: 0 8px;">
+                <img src="https://img.icons8.com/ios-filled/50/0f172a/twitterx--v1.png" width="26" height="26" alt="X" style="display: block; width: 26px; height: 26px;" />
+              </td>
+              <td style="padding: 0 8px;">
+                <img src="https://img.icons8.com/color/48/facebook-new.png" width="28" height="28" alt="Facebook" style="display: block; width: 28px; height: 28px;" />
+              </td>
+              <td style="padding: 0 8px;">
+                <img src="https://img.icons8.com/color/48/youtube-play.png" width="28" height="28" alt="YouTube" style="display: block; width: 28px; height: 28px;" />
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://social.getaipilot.in/dashboard" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);">
+            Launch SocialPilot Dashboard &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">SocialPilot &bull; SuperMailBox Infrastructure</p>
       </td>
     </tr>
   </table>
@@ -1850,7 +1632,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'SocialPilot AutoDM',
-        subject: 'AutoDM Automation Active: {{automation_name}} ⚡',
+        subject: 'AutoDM Automation Active',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1859,14 +1641,13 @@ const DEMO_TEMPLATES = [
   <title>AutoDM Automation Active</title>
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
     table { border-collapse: collapse !important; }
     @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
       .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
+      .mobile-hero-padding { padding: 24px 16px !important; }
       .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
+      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; }
     }
   </style>
 </head>
@@ -1874,111 +1655,50 @@ const DEMO_TEMPLATES = [
   <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
     AutoDM Automation VIP Early Access is now active and responding to user comments.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Hero Banner (Full Width) -->
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
+      <td style="padding: 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #4f46e5 100%);">
           <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="SocialPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">socialpilot <span style="color: #4f46e5; font-weight: 400;">autodm</span></span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">⚡ ACTIVE RULE</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #4f46e5 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">Direct Message Trigger</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      AutoDM Engine Activated! ⚡
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #c7d2fe; line-height: 1.5; max-width: 460px;">
-                      Your automation rule <strong>VIP Early Access</strong> is live and actively converting post commenters into private leads.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <h3 style="font-weight: 700; color: #0f172a; font-size: 15px; margin: 0 0 14px 0;">Automation Configuration:</h3>
-              
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 20px;">
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Automation Rule</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;">VIP Early Access AutoDM</td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Trigger Keyword</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><code style="background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 4px; font-weight: 700;">ACCESS</code></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9;">Trigger Type</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: right;"><strong style="color: #4f46e5;">Keyword Match (Exact & Comments)</strong></td>
-  </tr>
-                
-  <tr>
-    <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: none;">Follower Gate</td>
-    <td align="right" style="padding: 10px 14px; font-size: 13.5px; color: #0f172a; font-weight: 700; border-bottom: none; text-align: right;">Active (Must follow @getaipilot to receive link)</td>
-  </tr>
-              </table>
-
-              <!-- Real Engine Highlights Box -->
-              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
-                <h4 style="font-size: 13.5px; font-weight: 700; color: #166534; margin: 0 0 6px 0;">⚡ Active Engine Capabilities:</h4>
-                <p style="font-size: 13px; color: #15803d; margin: 0; line-height: 1.6;">
-                  &bull; <strong>Dual-Action Reply:</strong> Dispatches public comment reply + instant private DM.<br>
-                  &bull; <strong>Follower-Gate Verification:</strong> Checks if user follows your account before delivering the link.<br>
-                  &bull; <strong>Ecosystem CRM Sync:</strong> Automatically captures commenter details into GetAiPilot CRM.
-                </p>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://social.getaipilot.in/autodm" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35); white-space: nowrap;">
-                  Manage AutoDM Automations &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">SocialPilot AutoDM Engine &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
+            <td class="mobile-hero-padding" style="padding: 32px 24px; color: #ffffff; text-align: left;">
+              <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
+                AutoDM Engine Activated!
+              </h1>
+              <p style="margin: 0; font-size: 13.5px; color: #c7d2fe; line-height: 1.5; max-width: 520px;">
+                Your automation rule <strong>VIP Early Access</strong> is live and actively converting post commenters into private leads.
+              </p>
             </td>
           </tr>
         </table>
+      </td>
+    </tr>
+    <!-- Spacer -->
+    <tr><td style="height: 24px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+    <!-- Content -->
+    <tr>
+      <td class="mobile-padding" style="padding: 0 24px;">
+        <!-- Real Engine Highlights Box -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+          <h4 style="font-size: 13.5px; font-weight: 700; color: #166534; margin: 0 0 6px 0;">Active Engine Capabilities:</h4>
+          <p style="font-size: 13px; color: #15803d; margin: 0; line-height: 1.6;">
+            &bull; <strong>Dual-Action Reply:</strong> Dispatches public comment reply + instant private DM.<br>
+            &bull; <strong>Follower-Gate Verification:</strong> Checks if user follows your account before delivering the link.<br>
+            &bull; <strong>Ecosystem CRM Sync:</strong> Automatically captures commenter details into your CRM.
+          </p>
+        </div>
+
+        <div style="text-align: center; margin: 24px 0 28px 0;">
+          <a href="https://social.getaipilot.in/autodm" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);">
+            Manage AutoDM Automations &rarr;
+          </a>
+        </div>
+      </td>
+    </tr>
+    <!-- Footer -->
+    <tr>
+      <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa;">
+        <p style="font-size: 12px; color: #64748b; margin: 0; font-weight: 600;">SocialPilot AutoDM Engine &bull; SuperMailBox CPaaS</p>
       </td>
     </tr>
   </table>
@@ -1996,122 +1716,41 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'QuickPost Broadcast',
-        subject: 'Post Published: {{campaign_name}}',
+        subject: 'Post Published Notice',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Post Published: Autonomous Launch Campaign</title>
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
-    body { margin: 0 !important; padding: 0 !important; background-color: #ffffff; font-family: "Outfit", -apple-system, sans-serif; }
-    table { border-collapse: collapse !important; }
-    @media screen and (max-width: 620px) {
-      .full-width-table { width: 100% !important; margin: 0 !important; }
-      .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
-      .mobile-hero-padding { padding: 22px 16px !important; }
-      .mobile-hero-title { font-size: 22px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 20px !important; }
-    }
-  </style>
+  <title>Post Published: {{campaign_name}}</title>
 </head>
-<body style="background-color: #ffffff; margin: 0; padding: 0; font-family: 'Outfit', -apple-system, sans-serif;">
-  <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
-    Your post Autonomous Launch Campaign has been successfully published across connected channels.
+<body style="margin:0;padding:0;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#ffffff;">
+    Your campaign {{campaign_name}} is now live across your connected channels.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0;background-color:#ffffff;">
     <tr>
-      <td align="center" style="padding: 16px 0 32px 0;">
-        <table class="full-width-table" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 600px; max-width: 600px; background-color: #ffffff; margin: 0 auto;">
-          <!-- Header -->
-          <tr>
-            <td style="padding: 16px 24px; border-bottom: 1px solid #f1f5f9;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="vertical-align: middle;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="https://uklxlappjcuvdqjvecfh.supabase.co/storage/v1/object/public/Emails%20images/logo.png" style="height: 28px; width: auto; display: block;" alt="SocialPilot Logo">
-                        </td>
-                        <td style="vertical-align: middle;">
-                          <span style="font-weight: 700; color: #0f172a; font-size: 19px; letter-spacing: -0.5px;">socialpilot</span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align: middle; text-align: right;">
-                    <span style="background: #f5f3ff; border: 1px solid #ddd6fe; color: #6d28d9; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em; text-transform: uppercase;">✓ POST LIVE</span>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 16px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Hero Banner -->
-          <tr>
-            <td style="padding: 0 16px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0f172a; background: linear-gradient(135deg, #0f172a 0%, #2e1065 50%, #7c3aed 100%); border-radius: 16px; overflow: hidden;">
-                <tr>
-                  <td class="mobile-hero-padding" style="padding: 28px 24px; color: #ffffff; text-align: left;">
-                    <div style="margin-bottom: 10px;">
-                      <span style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;">Publishing Notification</span>
-                    </div>
-                    <h1 class="mobile-hero-title" style="font-size: 24px; font-weight: 800; line-height: 1.25; margin: 0 0 8px 0; color: #ffffff; letter-spacing: -0.4px;">
-                      Your Post is Officially Live! 🚀
-                    </h1>
-                    <p style="margin: 0; font-size: 13.5px; color: #e9d5ff; line-height: 1.5; max-width: 460px;">
-                      Your broadcast campaign <strong>Autonomous Launch Campaign</strong> was successfully published across all selected channels.
-                    </p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <!-- Spacer -->
-          <tr><td style="height: 20px; font-size: 0; line-height: 0;">&nbsp;</td></tr>
-          <!-- Content -->
-          <tr>
-            <td class="mobile-padding" style="padding: 0 24px;">
-              <!-- Target Channels Badges -->
-              <div style="margin-bottom: 18px;">
-                <span style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">Published Target Channels</span>
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 10px;">
-                  <span style="background: #fce7f3; color: #be185d; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-right: 6px; display: inline-block;">📸 Instagram</span>
-                  <span style="background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-right: 6px; display: inline-block;">💼 LinkedIn</span>
-                  <span style="background: #f1f5f9; color: #0f172a; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-right: 6px; display: inline-block;">𝕏 Twitter</span>
-                  <span style="background: #dbeafe; color: #1d4ed8; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: inline-block;">📘 Facebook</span>
-                </div>
-              </div>
-
-              <!-- Post Caption Preview Card -->
-              <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 12px;">
-                  <span style="font-size: 13px; font-weight: 700; color: #334155;">Post Caption Preview</span>
-                  <span style="font-size: 12px; color: #94a3b8;">Instagram, LinkedIn, X, Facebook</span>
-                </div>
-                <p style="font-size: 14.5px; color: #1e293b; line-height: 1.6; margin: 0; font-style: italic; background: #f8fafc; padding: 14px; border-radius: 8px; border-left: 3px solid #7c3aed;">
-                  "🚀 Excited to announce our newest AI automation features are officially live on GetAiPilot! Automate Telegram, WhatsApp, and social publishing in one unified dashboard. Check out the link in bio for early access! #AI #Automation #GetAiPilot"
-                </p>
-              </div>
-
-              <div style="text-align: center; margin: 28px 0 16px 0;">
-                <a href="https://social.getaipilot.in/broadcasts" class="cta-button" style="display: inline-block; background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); color: #ffffff; font-size: 14.5px; font-weight: 700; text-decoration: none; padding: 12px 32px; border-radius: 8px; box-shadow: 0 4px 14px rgba(109, 40, 217, 0.35); white-space: nowrap;">
-                  View Live Post Performance &rarr;
-                </a>
-              </div>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="padding: 24px; border-top: 1px solid #f1f5f9; text-align: center; background-color: #fafafa; border-radius: 0 0 12px 12px;">
-              <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0; font-weight: 600;">SocialPilot Broadcast Engine &bull; SuperMailBox CPaaS</p>
-              <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.5;">&copy; 2026 GetAiPilot Inc. All rights reserved.</p>
-            </td>
-          </tr>
-        </table>
+      <td style="background-color:#111827;padding:24px 20px;">
+        <p style="margin:0 0 6px 0;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#9ca3af;">Social Broadcast</p>
+        <h1 style="margin:0 0 6px 0;font-size:20px;font-weight:600;line-height:1.3;color:#ffffff;letter-spacing:-0.02em;">Post Successfully Published</h1>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#d1d5db;">Hi {{name}}, your social broadcast campaign <strong style="color:#ffffff;font-weight:600;">{{campaign_name}}</strong> has been published across your connected channels.</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px;">
+        <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #111827;border-radius:8px;padding:14px 16px;margin-bottom:24px;">
+          <p style="margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#475569;">Published Campaign</p>
+          <p style="margin:0 0 6px 0;font-size:16px;font-weight:700;color:#0F172A;word-break:break-word;">{{campaign_name}}</p>
+          <p style="margin:0;font-size:13px;line-height:1.5;color:#475569;">Your campaign is live across connected accounts. Track reach and engagement anytime.</p>
+        </div>
+        <div style="text-align:center;">
+          <a href="https://social.getaipilot.in/broadcasts" style="display:inline-block;background-color:#111827;color:#ffffff;font-size:13.5px;font-weight:500;text-decoration:none;padding:10px 18px;border-radius:6px;">View Analytics</a>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:16px 20px;border-top:1px solid #f1f5f9;font-size:12px;color:#9ca3af;">
+        GetAiPilot &middot; SocialPilot
       </td>
     </tr>
   </table>
@@ -2122,21 +1761,67 @@ const DEMO_TEMPLATES = [
   },
   {
     key: 'getaipilot_welcome',
-    name: 'GetAiPilot Platform Welcome',
+    name: 'GetAiPilot Core Welcome',
     category: 'marketing',
     versions: [
       {
         version_number: 1,
         status: 'live',
         created_by: 'GetAiPilot Team',
-        subject: 'Welcome to GetAiPilot Autonomous Platform! 🚀',
-        html_source: `<div style="background: #FFFFFC; padding: 40px; border-radius: 16px; border: 1px solid #D9D6CD; max-width: 600px; margin: 0 auto; font-family: 'Host Grotesk', sans-serif;">
-  <div style="text-align: center; margin-bottom: 22px;">
-    <span style="background: #2357D8; color: #FFFFFC; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">GETAIPILOT CORE</span>
+        subject: 'Welcome to GetAiPilot',
+        html_source: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to GetAiPilot</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #ffffff;">
+    Thanks for signing up for GetAiPilot! We are thrilled to help you automate and grow your business operations.
   </div>
-  <h1 style="color: #252722; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 16px;">Welcome Aboard! 🎉</h1>
-  <p style="color: #676D63; font-size: 15px; line-height: 1.6; text-align: center;">Your GetAiPilot account is active and ready to deploy autonomous agents and workflows.</p>
-</div>`
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; background-color: #ffffff;">
+    <tr>
+      <td style="padding: 24px 20px; text-align: left;">
+        <h1 style="margin: 0 0 20px 0; font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; line-height: 1.3;">
+          Welcome to GetAiPilot!
+        </h1>
+        <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #334155;">Hey {{name}},</p>
+        <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #334155;">Thanks for signing up for GetAiPilot! We are thrilled to help you automate and grow your business operations.</p>
+        <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.65; color: #334155;">Here are the key platforms you can explore right now:</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 28px;">
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP Telegram Automation:</strong> Monetize, track, and automate your Telegram groups and channels.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP Custom CRM:</strong> Deploy an all-in-one CRM engine with invoicing, payroll, and leads management.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP-WhatsApp Pilot:</strong> Hook up WhatsApp Business API to send broadcasts and auto-replies.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP-Social Pilot:</strong> Schedule, broadcast, and auto-publish content across Instagram, LinkedIn, X, and Facebook.</td>
+          </tr>
+        </table>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto 32px auto;">
+          <tr>
+            <td align="center" style="background-color: #2563eb; border-radius: 8px;">
+              <a href="https://getaipilot.in/dashboard" style="display: inline-block; padding: 13px 36px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">Go to Dashboard &rarr;</a>
+            </td>
+          </tr>
+        </table>
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 13px; color: #94a3b8; line-height: 1.5;">
+          GetAiPilot Team &copy; 2026 &middot; <a href="{{unsubscribe_url}}" style="color: #94a3b8; text-decoration: underline;">Unsubscribe</a>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
       }
     ]
   },
@@ -2149,14 +1834,68 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Product Team',
-        subject: 'Exciting New Features Released on GetAiPilot! ✨',
-        html_source: `<div style="background: #FFFFFC; padding: 40px; border-radius: 16px; border: 1px solid #D9D6CD; max-width: 600px; margin: 0 auto; font-family: 'Host Grotesk', sans-serif;">
-  <div style="text-align: center; margin-bottom: 22px;">
-    <span style="background: #0D4F3C; color: #FFFFFC; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">PRODUCT UPDATE</span>
-  </div>
-  <h1 style="color: #252722; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 16px;">New Autonomous Features Live 🚀</h1>
-  <p style="color: #676D63; font-size: 15px; line-height: 1.6; text-align: center;">We've launched new AI orchestration features to boost your agent productivity.</p>
-</div>`
+        subject: 'New Features Released',
+        html_source: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; padding: 0; background-color: #ffffff; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <tr>
+    <td style="padding: 28px 20px;">
+      <div style="margin-bottom: 14px;">
+        <span style="display: inline-block; white-space: nowrap; background-color: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;">Product Update</span>
+      </div>
+      <h1 style="margin: 0 0 10px; color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em;">New Autonomous Features Live</h1>
+      <p style="margin: 0 0 24px; color: #475569; font-size: 14px; line-height: 1.6;">We have rolled out new AI orchestration capabilities to boost execution speed and team productivity.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-top: 1px solid #E2E8F0; margin-bottom: 24px;">
+        <tr>
+          <td style="padding: 14px 0; border-bottom: 1px solid #F1F5F9;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="34" valign="top" style="padding-top: 2px;">
+                  <img src="https://img.icons8.com/ios-filled/48/0D4F3C/workflow.png" width="20" height="20" alt="Workflow" style="display: block; border: 0;" />
+                </td>
+                <td valign="top">
+                  <p style="margin: 0 0 2px; font-size: 14px; font-weight: 600; color: #0F172A;">Multi-Step Orchestration</p>
+                  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748B;">Chain autonomous tasks reliably across your workspace tools.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 14px 0; border-bottom: 1px solid #F1F5F9;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="34" valign="top" style="padding-top: 2px;">
+                  <img src="https://img.icons8.com/ios-filled/48/0D4F3C/lightning-bolt.png" width="20" height="20" alt="Speed" style="display: block; border: 0;" />
+                </td>
+                <td valign="top">
+                  <p style="margin: 0 0 2px; font-size: 14px; font-weight: 600; color: #0F172A;">Faster Execution Engine</p>
+                  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748B;">Lower latency responses with streamlined context routing.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 14px 0; border-bottom: 1px solid #E2E8F0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="34" valign="top" style="padding-top: 2px;">
+                  <img src="https://img.icons8.com/ios-filled/48/0D4F3C/combo-chart.png" width="20" height="20" alt="Analytics" style="display: block; border: 0;" />
+                </td>
+                <td valign="top">
+                  <p style="margin: 0 0 2px; font-size: 14px; font-weight: 600; color: #0F172A;">Real-Time Insights</p>
+                  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #64748B;">Monitor throughput, status, and outcomes at a glance.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+      <p style="margin: 0; font-size: 12px; color: #94A3B8; text-align: center;">
+        <a href="{{unsubscribe_url}}" style="color: #64748B; text-decoration: underline;">Unsubscribe</a>
+      </p>
+    </td>
+  </tr>
+</table>`
       }
     ]
   },
@@ -2169,38 +1908,38 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Billing System',
-        subject: 'Payment Confirmed - Receipt 💳',
-        html_source: `<div style="background: #FFFFFC; padding: 40px; border-radius: 16px; border: 1px solid #D9D6CD; max-width: 600px; margin: 0 auto;">
-  <div style="text-align: center; margin-bottom: 22px;">
-    <span style="background: #24754E; color: #FFFFFC; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">
-      PAYMENT CONFIRMED
-    </span>
-  </div>
-  <div style="text-align: center; margin-bottom: 20px;">
-    <h1 style="color: #252722; font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.02em; font-family: 'Host Grotesk', sans-serif;">Payment Received Successfully! 💳</h1>
-  </div>
-  <div style="color: #676D63; font-size: 15px; line-height: 1.6; margin-bottom: 24px; text-align: center; font-family: 'Host Grotesk', sans-serif;">
-    Hi {{name}}, we have processed your payment successfully. Here is your transaction summary:
-  </div>
-  <div style="background: #FFFFFC; border: 1px solid #D9D6CD; border-radius: 12px; padding: 24px; margin: 24px 0; font-family: 'Host Grotesk', sans-serif;">
-    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #F1EFEA; padding-bottom: 12px; margin-bottom: 14px;">
-      <span style="color: #676D63; font-size: 14px;">Invoice Number</span>
-      <strong style="color: #252722; font-size: 14px;">{{invoice_id}}</strong>
-    </div>
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <span style="color: #676D63; font-size: 14px;">Total Paid</span>
-      <strong style="color: #24754E; font-size: 22px; font-weight: 700;">{{amount}}</strong>
-    </div>
-  </div>
-  <div style="text-align: center; margin: 32px 0;">
-    <a href="https://getaipilot.com/billing" style="display: inline-block; background: #24754E; color: #FFFFFC; font-weight: 600; text-decoration: none; padding: 12px 32px; border-radius: 8px; font-size: 15px; font-family: 'Host Grotesk', sans-serif;">
-      Download Invoice PDF →
-    </a>
-  </div>
-  <div style="border-top: 1px solid #F1EFEA; margin-top: 36px; padding-top: 24px; text-align: center;">
-    <p style="color: #8B9187; font-size: 12px; line-height: 1.6; margin: 0; font-family: 'Host Grotesk', sans-serif;">© 2026 GetAIPilot Billing Services. All rights reserved.</p>
-  </div>
-</div>`
+        subject: 'Billing Receipt',
+        html_source: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; padding: 0; background-color: #ffffff; font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <tr>
+    <td style="padding: 28px 20px;">
+      <div style="margin-bottom: 14px;">
+        <span style="display: inline-block; white-space: nowrap; background-color: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;">Payment Confirmed</span>
+      </div>
+      <h1 style="margin: 0 0 10px; color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em;">Payment Received</h1>
+      <p style="margin: 0 0 22px; color: #475569; font-size: 14px; line-height: 1.6;">Hi <strong style="color: #0F172A;">{{name}}</strong>, we have processed your payment successfully. Here is your transaction summary:</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; margin-bottom: 24px;">
+        <tr>
+          <td style="padding: 14px 18px; border-bottom: 1px solid #E2E8F0;">
+            <p style="margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B;">Invoice Number</p>
+            <p style="margin: 0; font-size: 15px; font-weight: 600; color: #0F172A; word-break: break-word; overflow-wrap: anywhere;">{{invoice_id}}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 14px 18px;">
+            <p style="margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B;">Total Paid</p>
+            <p style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #047857; word-break: break-word;">{{amount}}</p>
+          </td>
+        </tr>
+      </table>
+      <div style="margin-bottom: 26px;">
+        <a href="https://getaipilot.com/billing" style="display: inline-block; background-color: #0F172A; color: #FFFFFF; font-weight: 600; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 14px;">Download Invoice PDF</a>
+      </div>
+      <div style="border-top: 1px solid #E2E8F0; padding-top: 16px;">
+        <p style="margin: 0; color: #94A3B8; font-size: 12px; line-height: 1.5;">Billing Services &middot; Automated Payment Receipt</p>
+      </div>
+    </td>
+  </tr>
+</table>`
       }
     ]
   },
@@ -2213,34 +1952,200 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Product Team',
-        subject: 'Exciting New Features Released on GetAiPilot! ✨',
-        html_source: `<div style="background: #FFFFFC; padding: 40px; border-radius: 16px; border: 1px solid #D9D6CD; max-width: 600px; margin: 0 auto; font-family: 'Host Grotesk', sans-serif;">
-  <div style="text-align: center; margin-bottom: 22px;">
-    <span style="background: #0D4F3C; color: #FFFFFC; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">PRODUCT UPDATE</span>
+        subject: 'Product Update',
+        html_source: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Update</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    table { border-collapse: collapse !important; }
+    @media screen and (max-width: 600px) {
+      .hero-td { padding: 28px 16px !important; }
+      .hero-title { font-size: 22px !important; }
+      .content-td { padding: 24px 16px !important; }
+      .cta-btn { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; padding: 13px 16px !important; }
+      .footer-td { padding: 20px 16px !important; }
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <div style="display:none; max-height:0; overflow:hidden; font-size:1px; color:#ffffff;">
+    New Autonomous Features Live — Explore our latest AI orchestration updates.
   </div>
-  <h1 style="color: #252722; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 16px;">New Autonomous Features Live 🚀</h1>
-  <p style="color: #676D63; font-size: 15px; line-height: 1.6; text-align: center;">We've launched new AI orchestration features to boost your agent productivity.</p>
-</div>`
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #ffffff; margin: 0;">
+    <!-- Minimal Executive Hero -->
+    <tr>
+      <td class="hero-td" style="background-color: #0D4F3C; background: linear-gradient(135deg, #064e3b 0%, #0D4F3C 55%, #059669 100%); padding: 36px 24px; text-align: left;">
+        <div style="max-width: 560px; margin: 0 auto;">
+          <h1 class="hero-title" style="color: #ffffff; font-size: 26px; font-weight: 700; margin: 0 0 10px 0; line-height: 1.25; letter-spacing: -0.02em;">
+            New Autonomous Features Live
+          </h1>
+          <p style="color: #d1fae5; font-size: 14.5px; line-height: 1.6; margin: 0;">
+            We've launched new AI orchestration capabilities to streamline your workflows and boost productivity.
+          </p>
+        </div>
+      </td>
+    </tr>
+
+    <!-- Release Highlights -->
+    <tr>
+      <td class="content-td" style="padding: 32px 24px; background-color: #ffffff;">
+        <div style="max-width: 560px; margin: 0 auto;">
+          <p style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin: 0 0 18px 0;">
+            What&rsquo;s New in This Release
+          </p>
+
+          <!-- Item 1 -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
+            <tr>
+              <td width="44" valign="top" style="padding-bottom: 16px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" valign="middle" style="width: 38px; height: 38px; background-color: #ecfdf5; border-radius: 10px;">
+                      <img src="https://img.icons8.com/ios-filled/48/0D4F3C/workflow.png" width="20" height="20" alt="Orchestration" style="display: block; margin: 0 auto; width: 20px; height: 20px;" />
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td valign="top" style="padding-left: 12px; padding-bottom: 16px;">
+                <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #0f172a;">Autonomous Workflow Orchestration</h3>
+                <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.5;">Chain multi-step AI actions with automatic context handoffs and fewer manual triggers.</p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Item 2 -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
+            <tr>
+              <td width="44" valign="top" style="padding-top: 16px; padding-bottom: 16px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" valign="middle" style="width: 38px; height: 38px; background-color: #ecfdf5; border-radius: 10px;">
+                      <img src="https://img.icons8.com/ios-filled/48/0D4F3C/lightning-bolt.png" width="20" height="20" alt="Speed" style="display: block; margin: 0 auto; width: 20px; height: 20px;" />
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td valign="top" style="padding-left: 12px; padding-top: 16px; padding-bottom: 16px;">
+                <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #0f172a;">Faster Execution Engine</h3>
+                <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.5;">Optimized pipeline scheduling delivers lower latency across high-volume workloads.</p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Item 3 -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="padding-top: 16px;">
+            <tr>
+              <td width="44" valign="top" style="padding-top: 16px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" valign="middle" style="width: 38px; height: 38px; background-color: #ecfdf5; border-radius: 10px;">
+                      <img src="https://img.icons8.com/ios-filled/48/0D4F3C/combo-chart.png" width="20" height="20" alt="Analytics" style="display: block; margin: 0 auto; width: 20px; height: 20px;" />
+                    </td>
+                  </tr>
+                </table>
+              </td>
+              <td valign="top" style="padding-left: 12px; padding-top: 16px;">
+                <h3 style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #0f172a;">Real-Time Telemetry &amp; Insights</h3>
+                <p style="margin: 0; font-size: 13.5px; color: #475569; line-height: 1.5;">Monitor run health, throughput, and completion metrics from one unified view.</p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Clean Primary CTA -->
+          <div style="text-align: center; margin: 28px 0 6px 0;">
+            <a href="https://getaipilot.in/dashboard" class="cta-btn" style="display: inline-block; background-color: #0D4F3C; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; padding: 13px 28px; border-radius: 8px;">
+              Explore New Features &rarr;
+            </a>
+          </div>
+        </div>
+      </td>
+    </tr>
+
+    <!-- Minimal Footer -->
+    <tr>
+      <td class="footer-td" style="background-color: #fafafa; border-top: 1px solid #f1f5f9; padding: 22px 24px; text-align: center;">
+        <p style="font-size: 12px; color: #64748b; margin: 0 0 6px 0;">
+          You are receiving this email because you subscribed to product updates.
+        </p>
+        <p style="font-size: 12px; color: #94a3b8; margin: 0;">
+          <a href="{{unsubscribe_url}}" style="color: #64748b; text-decoration: underline;">Unsubscribe</a>
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
       }
     ]
   },
   {
     key: 'getaipilot_welcome',
-    name: 'GetAiPilot Platform Welcome',
+    name: 'GetAiPilot Core Welcome',
     category: 'marketing',
     versions: [
       {
         version_number: 1,
         status: 'live',
         created_by: 'GetAiPilot Team',
-        subject: 'Welcome to GetAiPilot Autonomous Platform! 🚀',
-        html_source: `<div style="background: #FFFFFC; padding: 40px; border-radius: 16px; border: 1px solid #D9D6CD; max-width: 600px; margin: 0 auto; font-family: 'Host Grotesk', sans-serif;">
-  <div style="text-align: center; margin-bottom: 22px;">
-    <span style="background: #2357D8; color: #FFFFFC; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;">GETAIPILOT CORE</span>
+        subject: 'Welcome to GetAiPilot',
+        html_source: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to GetAiPilot</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #ffffff;">
+    Thanks for signing up for GetAiPilot! We are thrilled to help you automate and grow your business operations.
   </div>
-  <h1 style="color: #252722; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 16px;">Welcome Aboard! 🎉</h1>
-  <p style="color: #676D63; font-size: 15px; line-height: 1.6; text-align: center;">Your GetAiPilot account is active and ready to deploy autonomous agents and workflows.</p>
-</div>`
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0; background-color: #ffffff;">
+    <tr>
+      <td style="padding: 24px 20px; text-align: left;">
+        <h1 style="margin: 0 0 20px 0; font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -0.4px; line-height: 1.3;">
+          Welcome to GetAiPilot!
+        </h1>
+        <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #334155;">Hey {{name}},</p>
+        <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #334155;">Thanks for signing up for GetAiPilot! We are thrilled to help you automate and grow your business operations.</p>
+        <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.65; color: #334155;">Here are the key platforms you can explore right now:</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 28px;">
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP Telegram Automation:</strong> Monetize, track, and automate your Telegram groups and channels.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP Custom CRM:</strong> Deploy an all-in-one CRM engine with invoicing, payroll, and leads management.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP-WhatsApp Pilot:</strong> Hook up WhatsApp Business API to send broadcasts and auto-replies.</td>
+          </tr>
+          <tr>
+            <td style="width: 16px; vertical-align: top; padding: 6px 0; font-size: 16px; color: #2563eb; line-height: 1.6;">&bull;</td>
+            <td style="vertical-align: top; padding: 6px 0 6px 8px; font-size: 14px; line-height: 1.6; color: #334155;"><strong style="color: #0f172a;">GAP-Social Pilot:</strong> Schedule, broadcast, and auto-publish content across Instagram, LinkedIn, X, and Facebook.</td>
+          </tr>
+        </table>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto 32px auto;">
+          <tr>
+            <td align="center" style="background-color: #2563eb; border-radius: 8px;">
+              <a href="https://getaipilot.in/dashboard" style="display: inline-block; padding: 13px 36px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">Go to Dashboard &rarr;</a>
+            </td>
+          </tr>
+        </table>
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 13px; color: #94a3b8; line-height: 1.5;">
+          GetAiPilot Team &copy; 2026 &middot; <a href="{{unsubscribe_url}}" style="color: #94a3b8; text-decoration: underline;">Unsubscribe</a>
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
       }
     ]
   },
@@ -2254,7 +2159,7 @@ const DEMO_TEMPLATES = [
         version_number: 1,
         status: 'live',
         created_by: 'Admin',
-        subject: 'Action Required: Complete your GetAiPilot Setup!',
+        subject: 'Complete Your Setup',
         html_source: `<!DOCTYPE html>
 <html lang="en">
 <head>

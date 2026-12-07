@@ -433,6 +433,40 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
     // Detect if client device is mobile via Platform.OS (variables, user_metadata, headers, or Supabase user record)
     const rawVars = (variables as any) || {};
     const userMeta = (rawVars.user_metadata || rawVars.raw_user_meta_data || {}) as Record<string, any>;
+    const effectiveTemplateKey = resolveEffectiveTemplateKey(templateKey || 'transactional_default', variables || {});
+
+    let resolvedProductCode = productCode || variables?.productCode;
+    if (!resolvedProductCode) {
+      const tk = String(effectiveTemplateKey || '').toLowerCase();
+      if (tk.includes('whatsapp') || tk.includes('wap_') || tk === 'broadcast_success') {
+        resolvedProductCode = 'gap_whatsapp';
+      } else {
+        resolvedProductCode = 'socialpilot';
+      }
+    }
+    const finalIdempotencyKey = idempotencyKey || `[${resolvedProductCode}]_${to}_${Date.now()}`;
+    let dbEmailJobId = finalIdempotencyKey;
+    let jobId = `tx_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    let contactId: string | null = null;
+    let sourceCampaignId: string | null = null;
+
+    try {
+      const { data: existingJob } = await supabase
+        .from('email_jobs')
+        .select('id, status')
+        .eq('idempotency_key', finalIdempotencyKey)
+        .maybeSingle();
+
+      if (existingJob?.id) {
+        return reply.status(202).send({
+          success: true,
+          jobId: existingJob.id,
+          queued: false,
+          duplicate: true,
+          status: existingJob.status,
+          message: 'Transactional email was already accepted for this idempotencyKey.'
+        });
+      }
 
     const checkPlatformVal = (val: any) => {
       const str = String(val || '').toLowerCase().trim();

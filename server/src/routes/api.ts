@@ -397,7 +397,9 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
 
       // Map to frontend expected format
       const templates = (templatesData || []).map((t: any) => {
-        const tVersions = (versionsData || []).filter((v: any) => v.template_id === t.id);
+        const tVersions = (versionsData || [])
+          .filter((v: any) => v.template_id === t.id)
+          .sort((a: any, b: any) => (b.version_number || 0) - (a.version_number || 0));
         
         return {
           key: t.key,
@@ -415,7 +417,7 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
             try { return JSON.parse(v.mjml_source); } catch (e) { return v.mjml_source; }
           })(),
           variables: [] // Variables could be parsed from HTML if needed
-        })).sort((a: any, b: any) => b.version.localeCompare(a.version))
+        }))
         };
       });
 
