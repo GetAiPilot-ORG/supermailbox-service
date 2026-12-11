@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SegmentBuilder } from './pages/SegmentBuilder';
 import { SuppressionManager } from './pages/SuppressionManager';
 import { WorkspaceChooser } from './pages/WorkspaceChooser';
+import { FollowupAutomationPage } from './pages/FollowupAutomationPage';
 import { SalesApp } from './features/sales/SalesApp';
 import { ApiService } from './services/api';
 import type { MetricCardData, QueueJob, ActivityLog, Template, Campaign, SuppressionItem, BounceReportItem } from './services/api';
@@ -64,6 +65,7 @@ export const App: React.FC = () => {
     }} />;
   }
 
+  if (pathname.startsWith('/followup')) return <FollowupAutomationPage onNavigate={navigate} onLogout={logout} />;
   if (pathname.startsWith('/sales') && crmEnabled) return <SalesApp onNavigate={navigate} onLogout={logout} />;
   if ((pathname === '/' || pathname === '/workspace') && crmEnabled) return <WorkspaceChooser crmEnabled={crmEnabled} onNavigate={navigate} onLogout={logout} />;
   if ((pathname.startsWith('/sales') || pathname === '/workspace') && !crmEnabled) {

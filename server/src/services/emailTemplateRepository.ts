@@ -729,6 +729,7 @@ export async function getCategoryGroupsWithDefaults() {
     .from('email_templates')
     .select('*')
     .neq('key', CATEGORY_DEFAULTS_RECORD_KEY)
+    .neq('key', '__system_followup_automation__')
     .is('deleted_at', null)
     .order('updated_at', { ascending: false, nullsFirst: false });
 

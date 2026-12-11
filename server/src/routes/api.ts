@@ -382,10 +382,13 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
   // ==========================
   fastify.get('/v1/templates', async (_request, reply) => {
     try {
-      // Fetch templates with their versions
+      // Fetch templates with their versions (excluding hidden system state records)
       const { data: templatesData, error } = await supabase
         .from('email_templates')
-        .select('id, key, category');
+        .select('id, key, category')
+        .neq('key', '__system_category_defaults__')
+        .neq('key', '__system_followup_automation__')
+        .is('deleted_at', null);
 
       if (error) throw error;
 

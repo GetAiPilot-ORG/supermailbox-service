@@ -7,20 +7,20 @@
 }
 
 .workspace-choice-shell {
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
-  padding: 32px;
+  padding: 28px 32px;
 }
 
 .workspace-choice-panel {
   width: min(980px, 100%);
-  padding: 44px;
+  padding: 38px 44px;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: #fff;
@@ -64,7 +64,7 @@
 
 .workspace-choice-heading {
   max-width: 650px;
-  margin: 64px 0 30px;
+  margin: 42px 0 26px;
 }
 
 .workspace-choice-heading h1 {

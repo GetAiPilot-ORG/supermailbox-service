@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { sendEmail } from '../providers/mailer.js';
+import { withDefaultTemplateVariables } from '../services/templates.js';
 import { compileMjml, runTemplateQualityChecks } from '../services/emailTemplateCompiler.js';
 import {
   archiveTemplate,
@@ -106,11 +107,15 @@ export async function registerTemplateRoutes(fastify: FastifyInstance) {
       }
     }
 
+    const normalizedSampleData = withDefaultTemplateVariables({
+      email,
+      ...sampleData,
+    });
     const marker = '<div style="padding:8px 12px;background:#fff7ed;color:#9a3412;text-align:center;font:12px Arial">Test email from SuperMailBox</div>';
     const result = await sendEmail({
       to: email,
       subject: request.body.subject || `[TEST] ${template.subject || template.name}`,
-      html: marker + applyMergeTags(compiled.html, sampleData),
+      html: marker + applyMergeTags(compiled.html, normalizedSampleData),
       fromName: 'SuperMailBox Test',
     });
     return result;

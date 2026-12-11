@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Headphones, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Headphones, LogOut, Mail, Send, ShieldCheck } from 'lucide-react';
 import '../features/sales/sales.css';
 
 interface WorkspaceChooserProps {
@@ -40,6 +40,15 @@ export const WorkspaceChooser: React.FC<WorkspaceChooserProps> = ({ onNavigate, 
             <strong>Mail Operations</strong>
             <small>Monitor delivery, manage templates, launch campaigns, and protect reputation.</small>
             <span className="workspace-choice-meta"><ShieldCheck size={14} /> Existing mail control plane</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </button>
+        <button className="workspace-choice-card" onClick={() => onNavigate('/followup')}>
+          <span className="workspace-choice-icon"><Send size={25} /></span>
+          <span className="workspace-choice-copy">
+            <strong>Follow-up Automation</strong>
+            <small>Send new emails automatically based on how many days a user has been inactive.</small>
+            <span className="workspace-choice-meta"><ShieldCheck size={14} /> Inactivity rules &amp; win-back flows</span>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </button>
