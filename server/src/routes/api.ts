@@ -5,12 +5,14 @@ import { addResponsiveEmailFixes } from '../services/responsiveEmail.js';
 import { fetchGetAiPilotUsers } from '../services/getaipilotUsers.js';
 import { addSuppression, removeSuppression } from '../services/suppression.js';
 import { renderTemplate } from '../services/templates.js';
+import { resolveProductDisplayName, resolveSenderName } from '../services/productBranding.js';
 
 const normalizeProjectCode = (value?: string | null) => {
   if (!value) return 'unknown';
   const val = value.trim().toLowerCase();
   if (!val) return 'unknown';
   if (val === 'socialpilot' || val === 'quickpost') return 'socialpilot';
+  if (val === 'likeitout' || val === 'like_it_out' || val === 'like it out') return 'likeitout';
   if (val === 'gap_whatsapp' || val === 'gap whatsapp' || val === 'whatsapp') return 'GAP_WHATSAPP';
   if (val === 'getaipilot' || val.includes('getaipilot')) return 'getaipilot';
   return value.trim();
@@ -36,6 +38,7 @@ const extractProjectFromIdempotencyKey = (idempotencyKey?: string | null) => {
   if (bracketMatch?.[1]) return normalizeProjectCode(bracketMatch[1]);
   const lower = idempotencyKey.toLowerCase();
   if (lower.includes('socialpilot') || lower.includes('quickpost')) return 'socialpilot';
+  if (lower.includes('likeitout') || lower.includes('like_it_out')) return 'likeitout';
   if (lower.includes('gap_whatsapp') || lower.includes('whatsapp') || lower.includes('wap')) return 'GAP_WHATSAPP';
   if (lower.includes('getaipilot') || lower.startsWith('tx_gap') || lower.includes('_gap_')) return 'getaipilot';
   return 'unknown';
@@ -379,10 +382,13 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
   // ==========================
   fastify.get('/v1/templates', async (_request, reply) => {
     try {
-      // Fetch templates with their versions
+      // Fetch templates with their versions (excluding hidden system state records)
       const { data: templatesData, error } = await supabase
         .from('email_templates')
-        .select('id, key, category');
+        .select('id, key, category')
+        .neq('key', '__system_category_defaults__')
+        .neq('key', '__system_followup_automation__')
+        .is('deleted_at', null);
 
       if (error) throw error;
 
@@ -394,7 +400,9 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
 
       // Map to frontend expected format
       const templates = (templatesData || []).map((t: any) => {
-        const tVersions = (versionsData || []).filter((v: any) => v.template_id === t.id);
+        const tVersions = (versionsData || [])
+          .filter((v: any) => v.template_id === t.id)
+          .sort((a: any, b: any) => (b.version_number || 0) - (a.version_number || 0));
         
         return {
           key: t.key,
@@ -412,7 +420,7 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
             try { return JSON.parse(v.mjml_source); } catch (e) { return v.mjml_source; }
           })(),
           variables: [] // Variables could be parsed from HTML if needed
-        })).sort((a: any, b: any) => b.version.localeCompare(a.version))
+        }))
         };
       });
 
@@ -824,7 +832,8 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
 
       const grouped: Record<string, any[]> = {
         'GAP_WHATSAPP': [],
-        'socialpilot': []
+        'socialpilot': [],
+        'likeitout': []
       };
 
       (dbJobs || []).forEach((j: any) => {
@@ -916,7 +925,7 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
       let recipient = contactObj?.primary_email || extractEmailFromIdempotencyKey(j?.idempotency_key) || 'unknown@recipient.com';
       let recipientName = contactObj?.full_name || recipient.split('@')[0];
       let productCode = productObj?.code || extractProjectFromIdempotencyKey(j?.idempotency_key) || 'getaipilot';
-      let productName = productObj?.name || (productCode === 'GAP_WHATSAPP' ? 'GAP WhatsApp' : productCode === 'socialpilot' ? 'SocialPilot' : 'GetAiPilot Core Platform');
+      let productName = productObj?.name || resolveProductDisplayName(productCode);
       let provider = j?.provider || 'ZeptoMail (.IN API)';
       let providerMessageId = j?.provider_message_id || events.find((e: any) => e.data?.messageId)?.data?.messageId || null;
       let status = formatDashboardJobStatus(j?.status || events[events.length - 1]?.eventType || 'Delivered');
@@ -934,7 +943,11 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
         let templateKey = templateObj?.key;
         if (!templateKey) {
           const lowerKey = String(j?.idempotency_key || '').toLowerCase();
-          if (lowerKey.includes('broadcast') || lowerKey.includes('post_live') || lowerKey.includes('quickpost') || lowerKey.includes('socialpost')) {
+          if (lowerKey.includes('gap_whatsapp_broadcast_success') || (lowerKey.includes('whatsapp') && lowerKey.includes('success'))) {
+            templateKey = 'broadcast_success';
+          } else if (lowerKey.includes('gap_whatsapp_broadcast_failed') || (lowerKey.includes('whatsapp') && lowerKey.includes('fail'))) {
+            templateKey = 'broadcast_failed';
+          } else if (lowerKey.includes('broadcast') || lowerKey.includes('post_live') || lowerKey.includes('quickpost') || lowerKey.includes('socialpost')) {
             templateKey = 'broadcast_notification';
           } else if (lowerKey.includes('account_connected') || lowerKey.includes('social_account')) {
             templateKey = 'account_connected';
@@ -971,9 +984,7 @@ export async function registerApiRoutes(fastify: FastifyInstance) {
       }
 
       const senderEmail = process.env.ZEPTOMAIL_FROM_EMAIL || 'support@getaipilot.com';
-      const senderName = productCode && productCode.toUpperCase() === 'GETAIPILOT'
-        ? 'GETAIPILOT Team'
-        : (productCode ? `${productCode.toUpperCase()} Team` : 'GetAiPilot Team');
+      const senderName = resolveSenderName(productCode);
 
       return reply.send({
         success: true,

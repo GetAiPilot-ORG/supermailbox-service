@@ -251,11 +251,19 @@ export async function updateTemplate(id: string, rawInput: TemplateWriteInput, s
     throw error;
   }
 
+  const { data: latestVersionRow } = await supabase
+    .from('template_versions')
+    .select('version_number')
+    .eq('template_id', id)
+    .order('version_number', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const mjmlContent = input.mjmlContent ?? (existing.mjmlContent || '');
   const compiled = input.compiledHtml
     ? { html: input.compiledHtml, plainText: input.plainText || stripHtml(input.compiledHtml), errors: [] }
     : compileMjml(mjmlContent || blankMjml);
-  const nextVersion = existing.versionNumber + 1;
+  const nextVersion = Math.max(existing.versionNumber || 0, latestVersionRow?.version_number || 0) + 1;
   const patch = {
     name: input.name ?? existing.name,
     subject: input.subject ?? existing.subject,
@@ -357,7 +365,7 @@ export async function restoreTemplateVersion(templateId: string, versionId: stri
 export async function compileTemplateById(id: string) {
   const template = await getTemplate(id);
   if (!template) throw new Error('Template not found.');
-  if (template.editorType === 'react-email-editor' && template.compiledHtml) {
+  if (template.compiledHtml && template.compiledHtml.trim()) {
     const plainText = template.plainText || stripHtml(template.compiledHtml);
     return {
       html: template.compiledHtml,
@@ -388,20 +396,30 @@ export async function compileTemplateById(id: string) {
 }
 
 async function createVersion(templateId: string, template: any, reason: string) {
-  const { error } = await supabase.from('template_versions').insert({
-    template_id: templateId,
-    workspace_id: DEFAULT_WORKSPACE_ID,
-    version_number: template.versionNumber,
-    subject: template.subject || 'Untitled',
-    html_source: template.compiledHtml || '',
-    mjml_source: template.mjmlContent || '',
-    project_json: template.projectJson || {},
-    plain_text: template.plainText || '',
-    status: reason === 'manual' ? 'approved' : 'draft',
-    created_by: 'Admin',
-    save_reason: reason,
-  });
+  const { data: insertedVersion, error } = await supabase
+    .from('template_versions')
+    .insert({
+      template_id: templateId,
+      workspace_id: DEFAULT_WORKSPACE_ID,
+      version_number: template.versionNumber,
+      subject: template.subject || 'Untitled',
+      html_source: template.compiledHtml || '',
+      mjml_source: template.mjmlContent || '',
+      project_json: template.projectJson || {},
+      plain_text: template.plainText || '',
+      status: reason === 'manual' ? 'approved' : 'draft',
+      created_by: 'Admin',
+      save_reason: reason,
+    })
+    .select('id')
+    .single();
   if (error) throw error;
+  if (insertedVersion?.id) {
+    await supabase
+      .from('email_templates')
+      .update({ current_version_id: insertedVersion.id })
+      .eq('id', templateId);
+  }
 }
 
 async function listLegacyTemplates() {
@@ -435,14 +453,12 @@ export const CATEGORY_DEFINITIONS: CategoryDefinition[] = [
     appName: 'GetAiPilot Core',
     description: 'Triggered when a user signs up on getaipilot.in — sends the official verification link to activate their account and access their dashboard.',
     eventTrigger: 'send-auth-email (signup / confirm_email)',
-    defaultKey: 'getaipilot_confirm_email',
+    defaultKey: 'getaipilot_confirm_email_v2',
     matchKeys: [
       'getaipilot_confirm_email',
       'getaipilot_confirm_email_v2',
       'getaipilot_confirm_email_v3',
-      'getaipilot_confirm_email_v4',
-      'getaipilot_confirm_email_otp',
-      'confirm_email_otp'
+      'getaipilot_confirm_email_v4'
     ]
   },
   {
@@ -713,6 +729,7 @@ export async function getCategoryGroupsWithDefaults() {
     .from('email_templates')
     .select('*')
     .neq('key', CATEGORY_DEFAULTS_RECORD_KEY)
+    .neq('key', '__system_followup_automation__')
     .is('deleted_at', null)
     .order('updated_at', { ascending: false, nullsFirst: false });
 
@@ -886,15 +903,14 @@ export async function setDefaultTemplateForCategory(categoryId: string, template
 
 export async function resolveCategoryDefaultTemplateKey(templateKey: string): Promise<string> {
   const cleanKey = (templateKey || '').toLowerCase().trim();
-  // Check if templateKey is a category default key, category id, or listed in matchKeys
-  const matchedCategory = CATEGORY_DEFINITIONS.find((cat) =>
-    !cat.isCatchAll && (
-      cat.id === templateKey ||
-      cat.defaultKey === templateKey ||
-      cat.matchKeys.includes(templateKey) ||
-      cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey)
-    )
-  );
+  // Check exact category id/defaultKey first, then matchKeys
+  const matchedCategory =
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.id.toLowerCase() === cleanKey || cat.defaultKey.toLowerCase() === cleanKey)
+    ) ||
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.matchKeys.includes(templateKey) || cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey))
+    );
 
   if (matchedCategory) {
     const storedDefaults = await getStoredCategoryDefaults();
@@ -922,5 +938,65 @@ export async function resolveCategoryDefaultTemplateKey(templateKey: string): Pr
   }
 
   return templateKey;
+}
+
+export async function resolveTransactionalTemplate(
+  templateKey: string,
+  variables?: Record<string, any>
+): Promise<{ id: string | null; key: string }> {
+  const raw = String(templateKey || '').trim();
+  const cleanKey = raw.toLowerCase();
+  if (!raw) return { id: null, key: 'transactional_default' };
+
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw);
+  if (isUuid) {
+    const { data } = await supabase
+      .from('email_templates')
+      .select('id, key')
+      .eq('id', raw)
+      .is('deleted_at', null)
+      .maybeSingle();
+    return { id: data?.id || raw, key: data?.key || raw };
+  }
+
+  const redirectHaystack = `${variables?.ConfirmationURL || ''} ${variables?.confirmation_url || ''} ${variables?.action_url || ''} ${variables?.redirect_to || ''}`.toLowerCase();
+  const isMobileSignup =
+    variables?.platform === 'mobile' ||
+    variables?.client === 'mobile' ||
+    variables?.source === 'mobile' ||
+    redirectHaystack.includes('getaipilot://') ||
+    redirectHaystack.includes('getaipilot%3a%2f%2f');
+
+  const isExplicitVariant = /_v\d+$/.test(cleanKey);
+  let targetCategory =
+    CATEGORY_DEFINITIONS.find(
+      (cat) => !cat.isCatchAll && (cat.id.toLowerCase() === cleanKey || cat.defaultKey.toLowerCase() === cleanKey)
+    ) ||
+    (!isExplicitVariant
+      ? CATEGORY_DEFINITIONS.find(
+          (cat) => !cat.isCatchAll && cat.matchKeys.some((mk) => mk.toLowerCase() === cleanKey)
+        )
+      : undefined);
+
+  if (isMobileSignup && targetCategory?.id === 'confirm_email') {
+    targetCategory = CATEGORY_DEFINITIONS.find((cat) => cat.id === 'confirm_email_otp') || targetCategory;
+  }
+
+  const lookupIdOrKey = targetCategory
+    ? await resolveCategoryDefaultTemplateKey(targetCategory.id)
+    : raw;
+
+  const lookupIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lookupIdOrKey);
+  const { data } = await supabase
+    .from('email_templates')
+    .select('id, key')
+    .eq(lookupIsUuid ? 'id' : 'key', lookupIdOrKey)
+    .is('deleted_at', null)
+    .maybeSingle();
+
+  if (data) {
+    return { id: data.id, key: data.key };
+  }
+  return { id: null, key: raw };
 }
 

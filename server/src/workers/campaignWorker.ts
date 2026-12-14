@@ -2,8 +2,9 @@ import { Worker } from 'bullmq';
 import { redisConnection } from '../queues/campaignQueue.js';
 import type { CampaignJobPayload } from '../types.js';
 import { checkSuppression } from '../services/suppression.js';
-import { renderTemplate } from '../services/templates.js';
+import { renderTemplate, withDefaultTemplateVariables } from '../services/templates.js';
 import { sendEmail } from '../providers/mailer.js';
+import { resolveSenderName } from '../services/productBranding.js';
 import { supabase } from '../supabase.js';
 import { broadcastCampaigns } from '../routes/email.js';
 
@@ -44,19 +45,20 @@ async function processEmailJob(job: any, workerLabel: string) {
     return { success: false, status: 'suppressed', reason: suppressionResult.reason };
   }
 
-  // 3. Render template
-  const rendered = await renderTemplate(templateKey, {
-    ...variables,
+  // 3. Render template with full name & alias normalization
+  const renderVariables = withDefaultTemplateVariables({
     email: recipientEmail,
-    full_name: recipientName || recipientEmail.split('@')[0]
+    recipientName,
+    ...(variables || {})
   });
+  const rendered = await renderTemplate(templateKey, renderVariables);
 
   // 4. Send email via provider router
   const sendResult = await sendEmail({
     to: recipientEmail,
     subject: rendered.subject,
     html: rendered.html,
-    fromName: productCode ? `${productCode.toUpperCase()} Team` : 'GetAIPilot Team'
+    fromName: resolveSenderName(productCode, job.data.fromName)
   });
 
   // 5. Update email_jobs and insert email_events

@@ -4,6 +4,7 @@ export interface TransactionalSendRequest {
   to: string;
   variables: Record<string, any>;
   idempotencyKey: string;
+  fromName?: string;
 }
 
 export interface ManualSendRequest {
@@ -60,6 +61,7 @@ export interface CampaignJobPayload {
   templateKey: string;
   variables: Record<string, any>;
   productCode?: string;
+  fromName?: string;
 }
 
 export interface ProviderSendResult {
