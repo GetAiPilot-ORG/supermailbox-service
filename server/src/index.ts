@@ -30,6 +30,10 @@ import { registerTemplateRoutes } from './routes/templates.js';
 import { registerBrandRoutes } from './routes/brand.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCrmRoutes } from './routes/crm.js';
+import { registerFollowupRoutes } from './routes/followup.js';
+import { initFollowupScheduler } from './services/followupAutomation.js';
+import { registerWhatsappFollowupRoutes } from './routes/whatsappFollowup.js';
+import { initWhatsappFollowupScheduler } from './services/whatsappFollowupAutomation.js';
 import { initCampaignWorker } from './workers/campaignWorker.js';
 import { createBullBoard } from '@bull-board/api';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
@@ -113,6 +117,10 @@ await registerTemplateRoutes(fastify);
 await registerApiRoutes(fastify);
 await registerBrandRoutes(fastify);
 await registerCrmRoutes(fastify);
+await registerFollowupRoutes(fastify);
+initFollowupScheduler();
+await registerWhatsappFollowupRoutes(fastify);
+initWhatsappFollowupScheduler();
 
 // Initialize worker and Bull-Board if Redis is alive
 let isQueueDashboardReady = false;

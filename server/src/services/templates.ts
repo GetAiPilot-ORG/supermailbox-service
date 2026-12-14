@@ -336,7 +336,71 @@ function interpolateVariables(source: string, variables: Record<string, any>): s
   });
 }
 
-function withDefaultTemplateVariables(variables: Record<string, any>): Record<string, any> {
+function nonEmptyStr(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === 'undefined' || trimmed === 'null') return undefined;
+  return trimmed;
+}
+
+function extractNameFromEmbeddedContent(variables: Record<string, any>): string | undefined {
+  const subject = nonEmptyStr(variables.subject);
+  if (subject) {
+    const subjMatch = subject.match(/^(?:welcome(?:\s+to\s+[^,]+)?|hi|hello|hey),\s*([^!?\r\n🚀]+?)(?:[!?\s🚀]*)$/i);
+    if (subjMatch?.[1]) {
+      const candidate = subjMatch[1].trim();
+      if (candidate.length >= 2 && candidate.length <= 60 && !candidate.includes('{{')) {
+        return candidate;
+      }
+    }
+  }
+
+  const rawHtml = nonEmptyStr(variables.html);
+  if (rawHtml) {
+    const htmlMatch = rawHtml.match(/<p[^>]*>\s*(?:Hey|Hi|Hello)\s+([^<,\r\n]{2,60}?),/i);
+    if (htmlMatch?.[1]) {
+      const candidate = htmlMatch[1].trim();
+      if (!candidate.includes('{{')) return candidate;
+    }
+  }
+
+  return undefined;
+}
+
+export function resolvePreferredRecipientName(
+  variables: Record<string, any> = {},
+  fallbackEmail?: string
+): string | undefined {
+  const email =
+    nonEmptyStr(variables.email) ||
+    nonEmptyStr(variables.Email) ||
+    nonEmptyStr(fallbackEmail);
+  const emailLocal = email && email.includes('@') ? email.split('@')[0] : undefined;
+
+  const explicit =
+    nonEmptyStr(variables.name) ||
+    nonEmptyStr(variables.full_name) ||
+    nonEmptyStr(variables.fullName) ||
+    nonEmptyStr(variables.Name) ||
+    nonEmptyStr(variables.userName) ||
+    nonEmptyStr(variables.username) ||
+    nonEmptyStr(variables.customer_name) ||
+    nonEmptyStr(variables.customerName) ||
+    nonEmptyStr(variables.first_name) ||
+    nonEmptyStr(variables.firstName) ||
+    nonEmptyStr(variables.FirstName);
+
+  const embedded = extractNameFromEmbeddedContent(variables);
+  const recipientName = nonEmptyStr(variables.recipientName);
+
+  // If caller only passed raw email local-part as recipientName, prefer a richer embedded name (e.g. from subject/html)
+  if (explicit) return explicit;
+  if (embedded) return embedded;
+  if (recipientName) return recipientName;
+  return emailLocal;
+}
+
+export function withDefaultTemplateVariables(variables: Record<string, any> = {}): Record<string, any> {
   const confirmationUrl =
     variables.ConfirmationURL ||
     variables.confirmation_url ||
@@ -344,8 +408,37 @@ function withDefaultTemplateVariables(variables: Record<string, any>): Record<st
     variables.verify_url ||
     variables.verifyUrl;
 
+  const email =
+    nonEmptyStr(variables.email) ||
+    nonEmptyStr(variables.Email);
+
+  const resolvedName = resolvePreferredRecipientName(variables, email);
+  const resolvedFirstName =
+    nonEmptyStr(variables.first_name) ||
+    nonEmptyStr(variables.firstName) ||
+    (resolvedName ? resolvedName.split(/\s+/)[0] : undefined);
+
   return {
     ...variables,
+    ...(email ? { email: nonEmptyStr(variables.email) || email, Email: nonEmptyStr(variables.Email) || email } : {}),
+    ...(resolvedName
+      ? {
+          name: nonEmptyStr(variables.name) || resolvedName,
+          Name: nonEmptyStr(variables.Name) || resolvedName,
+          full_name: nonEmptyStr(variables.full_name) || nonEmptyStr(variables.fullName) || resolvedName,
+          fullName: nonEmptyStr(variables.fullName) || nonEmptyStr(variables.full_name) || resolvedName,
+          userName: nonEmptyStr(variables.userName) || resolvedName,
+          customer_name: nonEmptyStr(variables.customer_name) || resolvedName,
+        }
+      : {}),
+    ...(resolvedFirstName
+      ? {
+          first_name: nonEmptyStr(variables.first_name) || resolvedFirstName,
+          firstName: nonEmptyStr(variables.firstName) || resolvedFirstName,
+        }
+      : {}),
+    current_year: nonEmptyStr(variables.current_year) || String(new Date().getFullYear()),
+    unsubscribe_url: nonEmptyStr(variables.unsubscribe_url) || 'https://getaipilot.in',
     ConfirmationURL: confirmationUrl,
     confirmation_url: confirmationUrl,
     confirmationUrl: confirmationUrl,

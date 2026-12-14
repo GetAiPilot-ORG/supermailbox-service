@@ -5,7 +5,7 @@ import { enqueueCampaignJobs, enqueueTransactionalJob, campaignQueue } from '../
 import type { BroadcastRequestPayload, CampaignJobPayload } from '../types.js';
 import { supabase } from '../supabase.js';
 import { checkSuppression } from '../services/suppression.js';
-import { renderTemplate } from '../services/templates.js';
+import { renderTemplate, resolvePreferredRecipientName, withDefaultTemplateVariables } from '../services/templates.js';
 import { resolveTransactionalTemplate } from '../services/emailTemplateRepository.js';
 import { generateSupabaseVerificationLink, isSupabaseAuthLinkConfigured, shouldGenerateSupabaseVerificationLink } from '../services/authLinks.js';
 
@@ -417,6 +417,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
     let jobId = `tx_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     let contactId: string | null = null;
     let sourceCampaignId: string | null = null;
+    let resolvedContactName: string | undefined;
 
     try {
       const { data: existingJob } = await supabase
@@ -438,6 +439,7 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
 
       const normalizedEmail = String(to).toLowerCase().trim();
       const productName = variables?.productName || toTitle(resolvedProductCode);
+      const preferredInputName = resolvePreferredRecipientName(variables || {});
 
       const { data: productRow } = await supabase
         .from('products')
@@ -452,19 +454,43 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
         .select('id')
         .single();
 
-      const { data: contactRow } = await supabase
-        .from('contacts')
-        .upsert(
-          {
-            primary_email: normalizedEmail,
-            full_name: variables?.full_name || variables?.userName || normalizedEmail.split('@')[0]
-          },
-          { onConflict: 'primary_email' }
-        )
-        .select('id')
-        .single();
+      let contactRow: { id: string; full_name?: string | null } | null = null;
+      if (preferredInputName) {
+        const { data: upserted } = await supabase
+          .from('contacts')
+          .upsert(
+            {
+              primary_email: normalizedEmail,
+              full_name: preferredInputName
+            },
+            { onConflict: 'primary_email' }
+          )
+          .select('id, full_name')
+          .single();
+        contactRow = upserted;
+      } else {
+        const { data: existingContact } = await supabase
+          .from('contacts')
+          .select('id, full_name')
+          .eq('primary_email', normalizedEmail)
+          .maybeSingle();
+        if (existingContact?.id) {
+          contactRow = existingContact;
+        } else {
+          const { data: inserted } = await supabase
+            .from('contacts')
+            .insert({
+              primary_email: normalizedEmail,
+              full_name: normalizedEmail.split('@')[0]
+            })
+            .select('id, full_name')
+            .single();
+          contactRow = inserted;
+        }
+      }
 
       contactId = contactRow?.id || null;
+      resolvedContactName = (preferredInputName || contactRow?.full_name || '').trim() || undefined;
 
       const templateId = resolvedTemplate.id
         ? resolvedTemplate.id
@@ -536,22 +562,29 @@ export async function registerEmailRoutes(fastify: FastifyInstance) {
     }
 
     let queuedToBullMQ = false;
+    const normalizedVars = withDefaultTemplateVariables({
+      email: to,
+      ...(resolvedContactName ? { recipientName: resolvedContactName } : {}),
+      ...(variables || {})
+    });
+    const queueRecipientName =
+      resolvePreferredRecipientName(normalizedVars, to) || to.split('@')[0];
 
     try {
       jobId = await enqueueTransactionalJob({
         emailJobId: dbEmailJobId,
         campaignId: sourceCampaignId ? `camp_db_${sourceCampaignId}` : 'tx_instant',
         recipientEmail: to,
-        recipientName: variables?.full_name || variables?.userName || to.split('@')[0],
+        recipientName: queueRecipientName,
         templateKey: effectiveTemplateKey,
         productCode: resolvedProductCode,
-        variables: variables || {}
+        variables: normalizedVars
       });
       queuedToBullMQ = true;
       fastify.log.info(`[Transactional Engine] Enqueued high-priority job [${jobId}] into BullMQ for ${to}`);
     } catch (err) {
       fastify.log.warn(`[Transactional Engine] BullMQ offline, falling back to direct send for ${to}`);
-      const { subject, html } = await renderTemplate(effectiveTemplateKey, variables || {});
+      const { subject, html } = await renderTemplate(effectiveTemplateKey, normalizedVars);
       const sendResult = await sendEmail({ to, subject, html });
       if (dbEmailJobId && dbEmailJobId !== finalIdempotencyKey) {
         await supabase
