@@ -77,55 +77,55 @@ export interface RuleEvaluationSummary {
 export const DEFAULT_FOLLOWUP_RULES: FollowupRule[] = [
   {
     id: 'rule_3d_inactive_checkin',
-    name: '3-6 Days Inactive — Feature Check-In',
+    name: '3+ Days Inactive — Feature Check-In',
     description: 'Re-engage users who stopped logging in recently and highlight new GetAiPilot automation features.',
     enabled: true,
     minInactiveDays: 3,
-    maxInactiveDays: 6,
+    maxInactiveDays: null,
     audience: 'all',
     templateKey: 'getaipilot_inactive_user_features',
     cooldownDays: 30,
   },
   {
     id: 'rule_7d_business_overview',
-    name: '7-10 Days Inactive — Run Your Business on Autopilot',
+    name: '7+ Days Inactive — Run Your Business on Autopilot',
     description: 'Remind users how GetAiPilot automates workflows across WhatsApp, Voice, and Social.',
     enabled: true,
     minInactiveDays: 7,
-    maxInactiveDays: 10,
+    maxInactiveDays: null,
     audience: 'all',
     templateKey: 'getaipilot_business_followup',
     cooldownDays: 30,
   },
   {
     id: 'rule_11d_whatsapp_automation',
-    name: '11-14 Days Inactive — GAP WhatsApp Automation',
+    name: '11+ Days Inactive — GAP WhatsApp Automation',
     description: 'Attract users back with WhatsApp Business API broadcasts, chatbot flows, and CRM auto-sync.',
     enabled: true,
     minInactiveDays: 11,
-    maxInactiveDays: 14,
+    maxInactiveDays: null,
     audience: 'all',
     templateKey: 'gap_whatsapp_automation_login',
     cooldownDays: 30,
   },
   {
     id: 'rule_15d_voicepilot',
-    name: '15-19 Days Inactive — VoicePilot AI Calling',
+    name: '15+ Days Inactive — VoicePilot AI Calling',
     description: 'Showcase 24/7 AI voice agents for automated outbound qualification and booking.',
     enabled: true,
     minInactiveDays: 15,
-    maxInactiveDays: 19,
+    maxInactiveDays: null,
     audience: 'all',
     templateKey: 'voicepilot_automation_login',
     cooldownDays: 30,
   },
   {
     id: 'rule_20d_socialpilot',
-    name: '20-24 Days Inactive — SocialPilot Growth & AutoDM',
+    name: '20+ Days Inactive — SocialPilot Growth & AutoDM',
     description: 'Invite inactive accounts back to schedule content and turn comments into leads automatically.',
     enabled: true,
     minInactiveDays: 20,
-    maxInactiveDays: 24,
+    maxInactiveDays: null,
     audience: 'all',
     templateKey: 'socialpilot_growth_login',
     cooldownDays: 30,
@@ -231,12 +231,37 @@ export async function getFollowupConfig(): Promise<FollowupAutomationConfig> {
     return initial;
   }
 
+  const legacyMaxById: Record<string, number> = {
+    rule_3d_inactive_checkin: 6,
+    rule_7d_business_overview: 10,
+    rule_11d_whatsapp_automation: 14,
+    rule_15d_voicepilot: 19,
+    rule_20d_socialpilot: 24,
+  };
+  let migrated = false;
+  const rules = stored.rules.map((r, i) => {
+    const clean = sanitizeRule(r, i);
+    if (legacyMaxById[clean.id] !== undefined && clean.maxInactiveDays === legacyMaxById[clean.id]) {
+      migrated = true;
+      return {
+        ...clean,
+        maxInactiveDays: null,
+        name: clean.name.replace(/^(\d+)-\d+\s+Days/, '$1+ Days'),
+      };
+    }
+    return clean;
+  });
+
+  if (migrated) {
+    void saveFollowupConfig({ rules }).catch(() => undefined);
+  }
+
   return {
     autoRunEnabled: Boolean(stored.autoRunEnabled),
     dailySendLimitPerRule: Math.max(1, Math.min(500, Number(stored.dailySendLimitPerRule || 50))),
     lastAutoRunAt: stored.lastAutoRunAt || null,
     updatedAt: stored.updatedAt || data.updated_at || nowIso(),
-    rules: stored.rules.map((r, i) => sanitizeRule(r, i)),
+    rules,
     lastSentByRuleEmail: stored.lastSentByRuleEmail && typeof stored.lastSentByRuleEmail === 'object' ? stored.lastSentByRuleEmail : {},
     recentLogs: Array.isArray(stored.recentLogs) ? stored.recentLogs.slice(0, 150) : [],
   };

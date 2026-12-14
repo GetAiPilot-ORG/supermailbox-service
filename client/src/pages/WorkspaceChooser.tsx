@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Headphones, LogOut, Mail, Send, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Headphones, LogOut, Mail, MessageCircle, Send, ShieldCheck } from 'lucide-react';
 import '../features/sales/sales.css';
 
 interface WorkspaceChooserProps {
@@ -49,6 +49,15 @@ export const WorkspaceChooser: React.FC<WorkspaceChooserProps> = ({ onNavigate, 
             <strong>Follow-up Automation</strong>
             <small>Send new emails automatically based on how many days a user has been inactive.</small>
             <span className="workspace-choice-meta"><ShieldCheck size={14} /> Inactivity rules &amp; win-back flows</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </button>
+        <button className="workspace-choice-card" onClick={() => onNavigate('/whatsapp-followup')}>
+          <span className="workspace-choice-icon"><MessageCircle size={25} /></span>
+          <span className="workspace-choice-copy">
+            <strong>WhatsApp Follow-up</strong>
+            <small>Send automated WhatsApp messages via GAP WhatsApp based on user inactivity.</small>
+            <span className="workspace-choice-meta"><ShieldCheck size={14} /> GAP WhatsApp rules &amp; win-back flows</span>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </button>

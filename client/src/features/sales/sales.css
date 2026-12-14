@@ -7,10 +7,11 @@
 }
 
 .workspace-choice-shell {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
@@ -20,6 +21,8 @@
 
 .workspace-choice-panel {
   width: min(980px, 100%);
+  margin: auto 0;
+  flex-shrink: 0;
   padding: 38px 44px;
   border: 1px solid var(--border);
   border-radius: 16px;
