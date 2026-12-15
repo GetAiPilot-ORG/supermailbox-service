@@ -263,7 +263,7 @@ export async function getFollowupConfig(): Promise<FollowupAutomationConfig> {
     updatedAt: stored.updatedAt || data.updated_at || nowIso(),
     rules,
     lastSentByRuleEmail: stored.lastSentByRuleEmail && typeof stored.lastSentByRuleEmail === 'object' ? stored.lastSentByRuleEmail : {},
-    recentLogs: Array.isArray(stored.recentLogs) ? stored.recentLogs.slice(0, 150) : [],
+    recentLogs: Array.isArray(stored.recentLogs) ? stored.recentLogs.slice(0, 1000) : [],
   };
 }
 
@@ -288,7 +288,7 @@ export async function saveFollowupConfig(
         : DEFAULT_FOLLOWUP_RULES.map((r) => ({ ...r })),
       lastSentByRuleEmail:
         raw.lastSentByRuleEmail && typeof raw.lastSentByRuleEmail === 'object' ? raw.lastSentByRuleEmail : {},
-      recentLogs: Array.isArray(raw.recentLogs) ? raw.recentLogs.slice(0, 150) : [],
+      recentLogs: Array.isArray(raw.recentLogs) ? raw.recentLogs.slice(0, 1000) : [],
     }
     : defaultConfig();
 
@@ -302,7 +302,7 @@ export async function saveFollowupConfig(
     updatedAt: nowIso(),
     rules: Array.isArray(patch.rules) ? patch.rules.map((r, i) => sanitizeRule(r, i)) : current.rules,
     lastSentByRuleEmail: patch.lastSentByRuleEmail !== undefined ? patch.lastSentByRuleEmail : current.lastSentByRuleEmail,
-    recentLogs: patch.recentLogs !== undefined ? patch.recentLogs.slice(0, 150) : current.recentLogs,
+    recentLogs: patch.recentLogs !== undefined ? patch.recentLogs.slice(0, 1000) : current.recentLogs,
   };
 
   if (existingTemplate?.id) {
@@ -562,7 +562,7 @@ export async function getRuleMatches(ruleId: string, overrideRule?: Partial<Foll
     rule: effectiveRule,
     totalMatched: matches.length,
     eligibleCount: matches.filter((m) => !m.alreadySentWithinCooldown).length,
-    matches: matches.slice(0, 200),
+    matches,
   };
 }
 
@@ -787,7 +787,7 @@ export async function executeFollowupRule(
   if (logs.length > 0) {
     await saveFollowupConfig({
       lastSentByRuleEmail: nextDedup,
-      recentLogs: [...logs, ...config.recentLogs].slice(0, 150),
+      recentLogs: [...logs, ...config.recentLogs].slice(0, 1000),
     });
   }
 
@@ -882,7 +882,7 @@ export async function sendSingleFollowupEmail(input: {
 
   await saveFollowupConfig({
     lastSentByRuleEmail: nextDedup,
-    recentLogs: [log, ...config.recentLogs].slice(0, 150),
+    recentLogs: [log, ...config.recentLogs].slice(0, 1000),
   });
 
   return log;
