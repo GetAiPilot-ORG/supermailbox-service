@@ -56,6 +56,8 @@ function normalizeGapStatus(raw: unknown): GapWhatsappMessageStatus | null {
 }
 
 function extractGapError(data: any, res?: any): string | null {
+  const metaErr = data?.metadata?.error;
+  const metaFirstErr = Array.isArray(data?.metadata?.errors) ? data.metadata.errors[0] : null;
   const err =
     data?.error?.message ||
     data?.error_message ||
@@ -63,6 +65,13 @@ function extractGapError(data: any, res?: any): string | null {
     data?.status_reason ||
     data?.reason ||
     (typeof data?.error === 'string' ? data.error : null) ||
+    data?.metadata?.last_meta_error ||
+    metaErr?.message ||
+    data?.metadata?.error_message ||
+    data?.metadata?.failure_reason ||
+    (typeof metaErr === 'string' ? metaErr : null) ||
+    metaFirstErr?.message ||
+    metaFirstErr?.title ||
     res?.error?.message ||
     (typeof res?.error === 'string' ? res.error : null) ||
     null;
@@ -280,9 +289,13 @@ export async function sendGapWhatsappTemplateMessage(
     templateName: string;
     language?: string;
     bodyParameters?: Array<string | number>;
+    buttonUrlParams?: Array<{ index: number; text: string }>;
+    headerMediaUrl?: string | null;
+    headerMediaType?: string | null;
     waAccountId?: string | null;
   }
 ): Promise<GapWhatsappSendResult> {
+  let sentTemplatePayload: any = null;
   try {
     const sanitizedBodyParams = Array.isArray(input.bodyParameters)
       ? input.bodyParameters.map((v) =>
@@ -293,16 +306,58 @@ export async function sendGapWhatsappTemplateMessage(
         )
       : [];
 
+    const headerMediaUrl = String(input.headerMediaUrl || '').trim();
+    const rawHeaderType = String(input.headerMediaType || '').trim().toLowerCase();
+    const headerMediaType =
+      rawHeaderType === 'image' || rawHeaderType === 'video' || rawHeaderType === 'document'
+        ? rawHeaderType
+        : undefined;
+
+    const components: any[] = [];
+    if (headerMediaUrl) {
+      const mediaType = headerMediaType || 'image';
+      components.push({
+        type: 'header',
+        parameters: [{ type: mediaType, [mediaType]: { link: headerMediaUrl } }],
+      });
+    }
+    if (sanitizedBodyParams.length > 0) {
+      components.push({
+        type: 'body',
+        parameters: sanitizedBodyParams.map((text) => ({ type: 'text', text })),
+      });
+    }
+    if (Array.isArray(input.buttonUrlParams)) {
+      for (const btn of input.buttonUrlParams) {
+        const txt = String(btn?.text || '').trim();
+        if (!txt) continue;
+        components.push({
+          type: 'button',
+          sub_type: 'url',
+          index: String(btn.index ?? 0),
+          parameters: [{ type: 'text', text: txt }],
+        });
+      }
+    }
+
     const body: Record<string, any> = {
       to: input.to,
       template: {
         name: input.templateName,
         language: String(input.language || 'en_US').trim() || 'en_US',
         ...(sanitizedBodyParams.length > 0 ? { body_parameters: sanitizedBodyParams } : {}),
+        ...(headerMediaUrl
+          ? {
+              header_media_url: headerMediaUrl,
+              ...(headerMediaType ? { header_media_type: headerMediaType } : {}),
+            }
+          : {}),
+        ...(components.length > 0 ? { components } : {}),
       },
     };
     const accountId = input.waAccountId || conn.waAccountId;
     if (accountId) body.wa_account_id = accountId;
+    sentTemplatePayload = body.template;
 
     const res = await gapFetch<{ data: any }>(conn, '/messages/template', {
       method: 'POST',
@@ -311,6 +366,15 @@ export async function sendGapWhatsappTemplateMessage(
 
     return parseGapMessagePayload(res, accountId);
   } catch (err: any) {
+    console.warn('[GapWhatsappClient] Template send failed:', {
+      template: input.templateName,
+      language: input.language,
+      hasHeaderMediaUrl: Boolean(input.headerMediaUrl),
+      headerMediaType: input.headerMediaType,
+      bodyParamsCount: input.bodyParameters?.length || 0,
+      sentTemplatePayload: JSON.stringify(sentTemplatePayload),
+      error: err?.message,
+    });
     return {
       success: false,
       status: 'failed',
@@ -366,4 +430,52 @@ export async function getGapWhatsappMessageStatus(
   } catch {
     return null;
   }
+}
+
+export async function uploadGapWhatsappMedia(
+  conn: GapWhatsappConnectionConfig,
+  input: {
+    buffer: Buffer;
+    fileName: string;
+    mimeType: string;
+  }
+): Promise<{ mediaUrl: string; mediaType: string; fileName: string }> {
+  if (!conn.apiUrl) {
+    throw new Error('GAP WhatsApp API URL is not configured.');
+  }
+  if (!conn.apiKey) {
+    throw new Error('GAP WhatsApp API key is not configured.');
+  }
+
+  const formData = new FormData();
+  const blob = new Blob([new Uint8Array(input.buffer)], {
+    type: input.mimeType || 'application/octet-stream',
+  });
+  formData.append('file', blob, input.fileName || 'upload');
+
+  const res = await fetch(`${conn.apiUrl}/api/v1/media`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${conn.apiKey}`,
+    },
+    body: formData,
+  });
+
+  const payload: any = await res.json().catch(() => ({}));
+  if (!res.ok || !payload?.data?.media_url) {
+    const errMsg =
+      payload?.error?.message ||
+      payload?.message ||
+      payload?.error ||
+      `GAP WhatsApp media upload failed (${res.status})`;
+    const err: any = new Error(errMsg);
+    err.statusCode = res.status;
+    throw err;
+  }
+
+  return {
+    mediaUrl: String(payload.data.media_url),
+    mediaType: String(payload.data.media_type || 'image'),
+    fileName: String(payload.data.file_name || input.fileName || 'upload'),
+  };
 }

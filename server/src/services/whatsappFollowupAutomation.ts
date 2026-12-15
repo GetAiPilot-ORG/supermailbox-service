@@ -36,6 +36,9 @@ export interface WhatsappFollowupRule {
   templateName: string;
   templateLanguage: string;
   bodyParams: string[];
+  buttonUrlParam?: string | null;
+  headerMediaUrl?: string | null;
+  headerMediaType?: string | null;
   textBody: string;
   cooldownDays: number;
 }
@@ -291,6 +294,9 @@ function sanitizeRule(input: any, index: number): WhatsappFollowupRule {
     templateName: String(input?.templateName || 'getaipilot_inactive_checkin').trim(),
     templateLanguage: String(input?.templateLanguage || 'en_US').trim() || 'en_US',
     bodyParams,
+    buttonUrlParam: input?.buttonUrlParam ? String(input.buttonUrlParam).trim() : null,
+    headerMediaUrl: input?.headerMediaUrl ? String(input.headerMediaUrl).trim() : null,
+    headerMediaType: input?.headerMediaType ? String(input.headerMediaType).trim().toUpperCase() : null,
     textBody: String(
       input?.textBody ||
         'Hi {{first_name}}, we noticed you have been inactive for {{days_inactive}} days. Jump back in: {{cta_url}}'
@@ -304,6 +310,12 @@ async function ensureProductId(): Promise<string | null> {
   if (data?.id) return data.id;
   const { data: fallback } = await supabase.from('products').select('id').limit(1).maybeSingle();
   return fallback?.id || null;
+}
+
+export async function restoreDefaultWhatsappFollowupRules() {
+  return saveWhatsappFollowupConfig({
+    rules: DEFAULT_WHATSAPP_FOLLOWUP_RULES.map((r) => ({ ...r, bodyParams: [...r.bodyParams] })),
+  });
 }
 
 export async function getWhatsappFollowupConfig(): Promise<WhatsappFollowupAutomationConfig> {
@@ -374,7 +386,7 @@ export async function getWhatsappFollowupConfig(): Promise<WhatsappFollowupAutom
       stored.lastSentByRulePhone && typeof stored.lastSentByRulePhone === 'object'
         ? stored.lastSentByRulePhone
         : {},
-    recentLogs: Array.isArray(stored.recentLogs) ? stored.recentLogs.slice(0, 150) : [],
+    recentLogs: Array.isArray(stored.recentLogs) ? stored.recentLogs.slice(0, 1000) : [],
   };
 }
 
@@ -418,7 +430,7 @@ export async function saveWhatsappFollowupConfig(
           : DEFAULT_WHATSAPP_FOLLOWUP_RULES.map((r) => ({ ...r, bodyParams: [...r.bodyParams] })),
         lastSentByRulePhone:
           raw.lastSentByRulePhone && typeof raw.lastSentByRulePhone === 'object' ? raw.lastSentByRulePhone : {},
-        recentLogs: Array.isArray(raw.recentLogs) ? raw.recentLogs.slice(0, 150) : [],
+        recentLogs: Array.isArray(raw.recentLogs) ? raw.recentLogs.slice(0, 1000) : [],
       }
     : defaultConfig();
 
@@ -452,7 +464,7 @@ export async function saveWhatsappFollowupConfig(
     rules: Array.isArray(patch.rules) ? patch.rules.map((r, i) => sanitizeRule(r, i)) : current.rules,
     lastSentByRulePhone:
       patch.lastSentByRulePhone !== undefined ? patch.lastSentByRulePhone : current.lastSentByRulePhone,
-    recentLogs: patch.recentLogs !== undefined ? patch.recentLogs.slice(0, 150) : current.recentLogs,
+    recentLogs: patch.recentLogs !== undefined ? patch.recentLogs.slice(0, 1000) : current.recentLogs,
   };
 
   if (existingTemplate?.id) {
@@ -764,7 +776,7 @@ export async function getWhatsappRuleMatches(ruleId: string, overrideRule?: Part
     rule: effectiveRule,
     totalMatched: matches.length,
     eligibleCount: matches.filter((m) => !m.alreadySentWithinCooldown).length,
-    matches: matches.slice(0, 200),
+    matches,
   };
 }
 
@@ -856,11 +868,17 @@ async function dispatchWhatsappFollowupToLead(
 
   if (rule.messageMode === 'template') {
     const bodyParameters = rule.bodyParams.map((expr) => interpolateWhatsappExpression(expr, lead, rule));
+    const buttonParam = rule.buttonUrlParam
+      ? interpolateWhatsappExpression(rule.buttonUrlParam, lead, rule).trim()
+      : '';
     const result = await sendGapWhatsappTemplateMessage(conn, {
       to: lead.phone,
       templateName: rule.templateName,
       language: rule.templateLanguage || 'en_US',
       bodyParameters,
+      ...(buttonParam ? { buttonUrlParams: [{ index: 0, text: buttonParam }] } : {}),
+      headerMediaUrl: rule.headerMediaUrl || null,
+      headerMediaType: rule.headerMediaType || null,
     });
     return {
       ...baseLog,
@@ -973,7 +991,7 @@ export async function executeWhatsappFollowupRule(
   if (logs.length > 0) {
     await saveWhatsappFollowupConfig({
       lastSentByRulePhone: nextDedup,
-      recentLogs: [...logs, ...config.recentLogs].slice(0, 150),
+      recentLogs: [...logs, ...config.recentLogs].slice(0, 1000),
     });
   }
 
@@ -1065,7 +1083,7 @@ export async function sendSingleWhatsappFollowup(input: {
 
   await saveWhatsappFollowupConfig({
     lastSentByRulePhone: nextDedup,
-    recentLogs: [log, ...config.recentLogs].slice(0, 150),
+    recentLogs: [log, ...config.recentLogs].slice(0, 1000),
   });
 
   return log;
