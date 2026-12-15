@@ -25,6 +25,8 @@ import { getApiBase } from '../services/api';
 import { TemplatePreviewDialog } from '../features/email-templates/components/TemplatePreviewDialog';
 import type { EmailTemplate } from '../features/email-templates/types/template.types';
 import { TemplateSearchSelect } from './TemplateSearchSelect';
+import { FollowupNumericInput } from '../components/FollowupNumericInput';
+import { FollowupSelect } from '../components/FollowupSelect';
 import './followup.css';
 
 type FollowupAudience = 'all' | 'free_or_trial' | 'expired_plan' | 'paid_active';
@@ -178,6 +180,31 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
 
   const [previewTemplate, setPreviewTemplate] = useState<EmailTemplate | null>(null);
   const [banner, setBanner] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [sendingStatus, setSendingStatus] = useState<{
+    label: string;
+    estimatedSec: number;
+    startedAt: number;
+  } | null>(null);
+  const [sendingElapsedSec, setSendingElapsedSec] = useState(0);
+
+  useEffect(() => {
+    if (!sendingStatus) {
+      setSendingElapsedSec(0);
+      return;
+    }
+    setSendingElapsedSec(0);
+    const id = window.setInterval(() => {
+      setSendingElapsedSec(Math.max(1, Math.round((Date.now() - sendingStatus.startedAt) / 1000)));
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [sendingStatus]);
+
+  useEffect(() => {
+    if (!banner) return;
+    const timeoutMs = banner.kind === 'error' ? 7000 : 4500;
+    const timer = window.setTimeout(() => setBanner(null), timeoutMs);
+    return () => window.clearTimeout(timer);
+  }, [banner]);
   const [apiTarget, setApiTarget] = useState<'local' | 'production'>(() => {
     const saved = localStorage.getItem('SUPERMAILBOX_API_TARGET');
     if (saved === 'production') return 'production';
@@ -205,19 +232,19 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     setIsDirty(false);
     setSelectedRuleId((prev) => {
       if (keepSelected && prev && data.config.rules.some((r) => r.id === prev)) return prev;
-      return null;
+      return data.config.rules[0]?.id || null;
     });
   }, []);
 
-  const loadOverview = useCallback(async () => {
-    setLoading(true);
+  const loadOverview = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await apiRequest<FollowupOverviewResponse>('/followup/overview');
       applyOverview(data);
     } catch (err: any) {
       setBanner({ kind: 'error', text: err?.message || 'Failed to load follow-up flows.' });
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [applyOverview]);
 
@@ -239,12 +266,31 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     try {
       const res = await apiRequest<{
         success: boolean;
+        totalMatched?: number;
+        eligibleCount?: number;
         matches: MatchedUser[];
       }>(`/followup/rules/${encodeURIComponent(rule.id)}/matches`, {
         method: 'POST',
         body: JSON.stringify(rule),
       });
-      setMatchedUsers(res.matches || []);
+      const list = res.matches || [];
+      setMatchedUsers(list);
+      const matchedCount = Number(res.totalMatched ?? list.length);
+      const eligibleCount = Number(
+        res.eligibleCount ?? list.filter((m) => !m.alreadySentWithinCooldown).length
+      );
+      const alreadySentCount = Math.max(0, matchedCount - eligibleCount);
+      setSummaries((prev) => {
+        const nextItem: RuleSummary = {
+          ruleId: rule.id,
+          matchedCount,
+          eligibleCount,
+          alreadySentCount,
+        };
+        return prev.some((s) => s.ruleId === rule.id)
+          ? prev.map((s) => (s.ruleId === rule.id ? nextItem : s))
+          : [...prev, nextItem];
+      });
     } catch (err: any) {
       setBanner({ kind: 'error', text: err?.message || 'Failed to load matched users.' });
     } finally {
@@ -253,10 +299,19 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
   }, []);
 
   useEffect(() => {
-    if (selectedRule) {
+    if (!selectedRule) return;
+    const timer = window.setTimeout(() => {
       loadMatchesForRule(selectedRule);
-    }
-  }, [selectedRule?.id]);
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [
+    selectedRule?.id,
+    selectedRule?.audience,
+    selectedRule?.minInactiveDays,
+    selectedRule?.maxInactiveDays,
+    selectedRule?.cooldownDays,
+    loadMatchesForRule,
+  ]);
 
   const handleSyncUsers = async () => {
     setSyncing(true);
@@ -312,6 +367,14 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     value: FollowupRule[K]
   ) => {
     setRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, [field]: value } : r)));
+    if (
+      field === 'audience' ||
+      field === 'minInactiveDays' ||
+      field === 'maxInactiveDays' ||
+      field === 'cooldownDays'
+    ) {
+      setSelectedRuleId(ruleId);
+    }
     setIsDirty(true);
   };
 
@@ -384,6 +447,11 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
       );
       if (!confirmed) return;
 
+      setSendingStatus({
+        label: `Sending "${rule.name}" (${dry.wouldSendCount} email${dry.wouldSendCount === 1 ? '' : 's'})...`,
+        estimatedSec: Math.max(2, Math.round(dry.wouldSendCount * 0.5)),
+        startedAt: Date.now(),
+      });
       const res = await apiRequest<{
         sentCount: number;
         failedCount: number;
@@ -393,7 +461,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
         body: JSON.stringify({ dryRun: false, limit: dailySendLimitPerRule }),
       });
 
-      await loadOverview();
+      await loadOverview(true);
       await loadMatchesForRule(rule);
       setBanner({
         kind: 'success',
@@ -402,6 +470,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     } catch (err: any) {
       setBanner({ kind: 'error', text: err?.message || 'Failed to send follow-up flow.' });
     } finally {
+      setSendingStatus(null);
       setRunningRuleId(null);
     }
   };
@@ -437,6 +506,11 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
       );
       if (!confirmed) return;
 
+      setSendingStatus({
+        label: `Running ${dry.executedRules} active email flow${dry.executedRules === 1 ? '' : 's'}...`,
+        estimatedSec: Math.max(3, Math.round(totalWouldSend * 0.5)),
+        startedAt: Date.now(),
+      });
       const res = await apiRequest<{
         executedRules: number;
         totalSent: number;
@@ -446,7 +520,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
         body: JSON.stringify({ dryRun: false, limitPerRule: dailySendLimitPerRule }),
       });
 
-      await loadOverview();
+      await loadOverview(true);
       if (selectedRule) await loadMatchesForRule(selectedRule);
       setBanner({
         kind: 'success',
@@ -455,6 +529,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     } catch (err: any) {
       setBanner({ kind: 'error', text: err?.message || 'Run all failed.' });
     } finally {
+      setSendingStatus(null);
       setRunningAll(false);
     }
   };
@@ -463,6 +538,11 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     if (!selectedRule) return;
     setSendingEmailKey(user.email);
     setBanner(null);
+    setSendingStatus({
+      label: `Sending email to ${user.email}...`,
+      estimatedSec: 2,
+      startedAt: Date.now(),
+    });
     try {
       await persistIfDirty();
       const res = await apiRequest<{
@@ -476,7 +556,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
         }),
       });
 
-      await loadOverview();
+      await loadOverview(true);
       await loadMatchesForRule(selectedRule);
       if (res.log.status === 'sent') {
         setBanner({
@@ -492,6 +572,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
     } catch (err: any) {
       setBanner({ kind: 'error', text: err?.message || 'Failed to send email.' });
     } finally {
+      setSendingStatus(null);
       setSendingEmailKey(null);
     }
   };
@@ -536,143 +617,221 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
 
   return (
     <div className="followup-shell">
-      <header className="followup-topbar">
-        <div className="followup-brand-group">
-          <button
-            className="followup-btn-ghost"
-            onClick={() => onNavigate('/workspace')}
-            title="Switch workspace"
-          >
-            <ArrowLeft size={16} />
-            Workspaces
-          </button>
-          <div className="followup-brand">
-            <img src="/logo.jpg" alt="" />
-            <div>
-              <strong>Follow-up Automation</strong>
-              <span>Send inactivity &amp; win-back emails automatically</span>
+      <header className="followup-topbar wa-topbar">
+        <div className="wa-topbar-head">
+          <div className="followup-brand-group">
+            <button
+              className="followup-btn-ghost"
+              onClick={() => onNavigate('/workspace')}
+              title="Switch workspace"
+            >
+              <ArrowLeft size={16} />
+              Workspaces
+            </button>
+            <div className="followup-brand">
+              <img src="/logo.jpg" alt="" />
+              <div>
+                <strong>Follow-up Automation</strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="wa-topbar-kpis" aria-label="Inactivity metrics">
+            <div className="wa-topbar-kpi" title="Active CRM lead & user directory">
+              <Users size={14} />
+              <strong>{stats.totalUsers}</strong>
+              <span>Synced Users</span>
+            </div>
+            <div className="wa-topbar-kpi" title="Eligible for re-engagement drips">
+              <Clock size={14} />
+              <strong>{stats.inactive3PlusCount}</strong>
+              <span>Inactive 3+d</span>
+            </div>
+            <div className="wa-topbar-kpi" title="Targetable with 10% renewal offer">
+              <AlertCircle size={14} />
+              <strong>{stats.expiredCount}</strong>
+              <span>Expired</span>
+            </div>
+            <div
+              className="wa-topbar-kpi"
+              title={
+                lastAutoRunAt
+                  ? `Last auto-run: ${new Date(lastAutoRunAt).toLocaleString()}`
+                  : 'Auto-run has not fired yet'
+              }
+            >
+              <Mail size={14} />
+              <strong>{stats.enabledRulesCount}</strong>
+              <span>Flows</span>
+              <span className="wa-topbar-kpi-sep">·</span>
+              <strong>{stats.totalLoggedSends}</strong>
+              <span>Sent</span>
             </div>
           </div>
         </div>
 
-        <div className="followup-top-actions">
-          <button
-            className={`followup-btn-outline followup-api-pill ${apiTarget === 'local' ? 'is-local' : 'is-prod'}`}
-            onClick={() => switchApiTarget(apiTarget === 'local' ? 'production' : 'local')}
-            title="Switch between Local Server (localhost:5050) and Production Cloud (gapmail.getaipilot.in)"
-          >
-            {apiTarget === 'local' ? <Server size={14} /> : <Globe size={14} />}
-            <span>{apiTarget === 'local' ? 'API: Local (5050)' : 'API: Production'}</span>
-          </button>
+        <div className="wa-topbar-actions-bar">
+          <div className="followup-top-actions">
+            <button
+              className={`followup-btn-outline followup-api-pill ${apiTarget === 'local' ? 'is-local' : 'is-prod'}`}
+              onClick={() => switchApiTarget(apiTarget === 'local' ? 'production' : 'local')}
+              title="Switch between Local Server (localhost:5050) and Production Cloud (gapmail.getaipilot.in)"
+            >
+              {apiTarget === 'local' ? <Server size={14} /> : <Globe size={14} />}
+              <span>{apiTarget === 'local' ? 'API: Local (5050)' : 'API: Production'}</span>
+            </button>
 
-          <button
-            className="followup-btn-outline"
-            onClick={handleSyncUsers}
-            disabled={syncing || loading}
-          >
-            <RefreshCw size={15} className={syncing ? 'spin' : ''} />
-            {syncing ? 'Syncing...' : 'Sync Users'}
-          </button>
+            <button
+              className="followup-btn-outline"
+              onClick={handleSyncUsers}
+              disabled={syncing || loading}
+            >
+              <RefreshCw size={15} className={syncing ? 'spin' : ''} />
+              {syncing ? 'Syncing...' : 'Sync Users'}
+            </button>
+          </div>
 
-          <label className="followup-autorun-pill" title="Checks every hour and sends eligible follow-ups automatically">
-            <input
-              type="checkbox"
-              checked={autoRunEnabled}
-              onChange={(e) => {
-                const nextVal = e.target.checked;
-                setAutoRunEnabled(nextVal);
-                handleSaveRules(nextVal);
-              }}
-            />
-            <span>Auto-Send Hourly: {autoRunEnabled ? 'ON' : 'OFF'}</span>
-          </label>
+          <div className="followup-top-actions">
+            <label className="followup-autorun-pill" title="Checks every hour and sends eligible follow-ups automatically">
+              <input
+                type="checkbox"
+                checked={autoRunEnabled}
+                onChange={(e) => {
+                  const nextVal = e.target.checked;
+                  setAutoRunEnabled(nextVal);
+                  handleSaveRules(nextVal);
+                }}
+              />
+              <span>Auto-Send Hourly: {autoRunEnabled ? 'ON' : 'OFF'}</span>
+            </label>
 
-          <button
-            className="followup-btn-primary"
-            onClick={handleRunAllEnabled}
-            disabled={runningAll || loading || stats.enabledRulesCount === 0}
-          >
-            <Play size={15} />
-            {runningAll ? 'Sending Flows...' : 'Run Enabled Flows'}
-          </button>
+            <button
+              className="followup-btn-primary"
+              onClick={handleRunAllEnabled}
+              disabled={runningAll || loading || stats.enabledRulesCount === 0}
+            >
+              <Play size={15} />
+              {runningAll ? 'Sending Flows...' : 'Run Enabled Flows'}
+            </button>
 
-          <button className="followup-btn-ghost" onClick={onLogout}>
-            <LogOut size={15} />
-            Log out
-          </button>
+            <button className="followup-btn-ghost" onClick={onLogout}>
+              <LogOut size={15} />
+              Log out
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="followup-main">
-        {banner && (
-          <div className={`followup-banner followup-banner-${banner.kind}`} role="status">
-            {banner.kind === 'success' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
-            <span>{banner.text}</span>
-            {banner.kind === 'error' && apiTarget === 'production' && (
-              <button
-                className="followup-banner-action"
-                onClick={() => switchApiTarget('local')}
-              >
-                Switch to Local Server (5050)
-              </button>
+        {(sendingStatus || banner) && (
+          <div className="wa-toast-container" role="status" aria-live="polite">
+            {sendingStatus && (
+              <div className="wa-toast-sending">
+                <div className="wa-toast-sending-top">
+                  <div className="wa-toast-sending-left">
+                    <RefreshCw size={15} className="spin" />
+                    <span>{sendingStatus.label}</span>
+                  </div>
+                </div>
+                <div className="wa-toast-progress">
+                  <div className="wa-toast-progress-bar wa-toast-progress-indeterminate" />
+                </div>
+              </div>
             )}
-            <button onClick={() => setBanner(null)} aria-label="Dismiss message">
-              ×
-            </button>
+            {banner && (
+              <div className={`wa-toast wa-toast-${banner.kind}`}>
+                {banner.kind === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                <span className="wa-toast-text">{banner.text}</span>
+                {banner.kind === 'error' && apiTarget === 'production' && (
+                  <button
+                    className="wa-toast-action"
+                    onClick={() => switchApiTarget('local')}
+                  >
+                    Use Local (5050)
+                  </button>
+                )}
+                <button
+                  className="wa-toast-close"
+                  onClick={() => setBanner(null)}
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        <section className="followup-kpis" aria-label="Inactivity metrics">
-          <div className="followup-kpi-card">
-            <div className="followup-kpi-label"><Users size={15} /> Synced GetAiPilot Users</div>
-            <div className="followup-kpi-value">{stats.totalUsers}</div>
-            <div className="followup-kpi-sub">Active CRM lead &amp; user directory</div>
-          </div>
-          <div className="followup-kpi-card">
-            <div className="followup-kpi-label"><Clock size={15} /> Inactive 3+ Days</div>
-            <div className="followup-kpi-value">{stats.inactive3PlusCount}</div>
-            <div className="followup-kpi-sub">Eligible for re-engagement drips</div>
-          </div>
-          <div className="followup-kpi-card">
-            <div className="followup-kpi-label"><AlertCircle size={15} /> Expired Plans</div>
-            <div className="followup-kpi-value">{stats.expiredCount}</div>
-            <div className="followup-kpi-sub">Targetable with 10% renewal offer</div>
-          </div>
-          <div className="followup-kpi-card">
-            <div className="followup-kpi-label"><Mail size={15} /> Active Flows / Sent</div>
-            <div className="followup-kpi-value">
-              {stats.enabledRulesCount} <small>flows</small> · {stats.totalLoggedSends} <small>sent</small>
-            </div>
-            <div className="followup-kpi-sub">
-              {lastAutoRunAt
-                ? `Last auto-run: ${new Date(lastAutoRunAt).toLocaleString()}`
-                : 'Auto-run has not fired yet'}
-            </div>
-          </div>
-        </section>
-
         {loading ? (
-          <div className="followup-loading-card">Loading inactivity follow-up flows and synced users...</div>
+          <section className="followup-workspace-grid" aria-busy="true" aria-label="Loading email follow-up workspace">
+            <div className="followup-rules-column">
+              <div className="followup-section-head">
+                <div className="wa-loading-pill">
+                  <RefreshCw size={14} className="spin" />
+                  <span>Loading email flows &amp; synced users...</span>
+                </div>
+                <div className="followup-section-actions">
+                  <span className="wa-skeleton wa-skeleton-btn" />
+                  <span className="wa-skeleton wa-skeleton-btn" />
+                  <span className="wa-skeleton wa-skeleton-btn" />
+                </div>
+              </div>
+              <div className="followup-rules-list">
+                {[0, 1].map((idx) => (
+                  <div key={idx} className="wa-skeleton-card">
+                    <div className="wa-skeleton-card-top">
+                      <span className="wa-skeleton wa-skeleton-badge" />
+                      <span className="wa-skeleton wa-skeleton-title" />
+                    </div>
+                    <div className="wa-skeleton-grid">
+                      <span className="wa-skeleton wa-skeleton-input" />
+                      <span className="wa-skeleton wa-skeleton-input" />
+                      <span className="wa-skeleton wa-skeleton-input" />
+                      <span className="wa-skeleton wa-skeleton-input" />
+                    </div>
+                    <span className="wa-skeleton wa-skeleton-block" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <aside className="followup-inspector-column">
+              <div className="followup-inspector-tabs">
+                <span className="wa-skeleton-tab"><span className="wa-skeleton wa-skeleton-tab-text" /></span>
+                <span className="wa-skeleton-tab"><span className="wa-skeleton wa-skeleton-tab-text" /></span>
+              </div>
+              <div className="followup-inspector-body">
+                <div className="followup-user-list">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div key={idx} className="wa-skeleton-user">
+                      <div className="wa-skeleton-user-lines">
+                        <span className="wa-skeleton wa-skeleton-line-lg" />
+                        <span className="wa-skeleton wa-skeleton-line-sm" />
+                      </div>
+                      <span className="wa-skeleton wa-skeleton-pill" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </section>
         ) : (
           <section className="followup-workspace-grid">
             <div className="followup-rules-column">
               <div className="followup-section-head">
                 <div>
                   <h2>Inactivity Follow-up Flows</h2>
-                  <p>
-                    Choose how many days a user must be inactive (or expired) before sending each email template.
-                  </p>
                 </div>
                 <div className="followup-section-actions">
                   <label className="followup-limit-box" title="Max emails sent per flow in a single batch run">
                     <span>Batch cap</span>
-                    <input
-                      type="number"
+                    <FollowupNumericInput
                       min={1}
                       max={500}
+                      fallback={50}
                       value={dailySendLimitPerRule}
-                      onChange={(e) => {
-                        setDailySendLimitPerRule(Math.max(1, Number(e.target.value) || 50));
+                      onChange={(next) => {
+                        setDailySendLimitPerRule(next ?? 50);
                         setIsDirty(true);
                       }}
                     />
@@ -737,70 +896,56 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
                       </div>
 
                       <div className="followup-rule-fields">
-                        <label className="followup-field">
+                        <div className="followup-field">
                           <span>Target Audience</span>
-                          <select
+                          <FollowupSelect
                             value={rule.audience}
-                            onChange={(e) =>
-                              updateRuleField(rule.id, 'audience', e.target.value as FollowupAudience)
+                            options={Object.entries(AUDIENCE_LABELS).map(([val, label]) => ({
+                              value: val,
+                              label,
+                            }))}
+                            onChange={(val) =>
+                              updateRuleField(rule.id, 'audience', val as FollowupAudience)
                             }
-                          >
-                            {Object.entries(AUDIENCE_LABELS).map(([val, label]) => (
-                              <option key={val} value={val}>
-                                {label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                          />
+                        </div>
 
                         <label className="followup-field">
                           <span>{rule.audience === 'expired_plan' ? 'Expired >= (days)' : 'Inactive >= (days)'}</span>
-                          <input
-                            type="number"
+                          <FollowupNumericInput
                             min={0}
                             max={3650}
+                            fallback={0}
                             value={rule.minInactiveDays}
-                            onChange={(e) =>
-                              updateRuleField(
-                                rule.id,
-                                'minInactiveDays',
-                                Math.max(0, Number(e.target.value) || 0)
-                              )
+                            onChange={(next) =>
+                              updateRuleField(rule.id, 'minInactiveDays', next ?? 0)
                             }
                           />
                         </label>
 
                         <label className="followup-field">
                           <span>Up To (optional)</span>
-                          <input
-                            type="number"
+                          <FollowupNumericInput
                             min={rule.minInactiveDays}
                             max={3650}
+                            nullable
                             placeholder="No max"
-                            value={rule.maxInactiveDays ?? ''}
-                            onChange={(e) =>
-                              updateRuleField(
-                                rule.id,
-                                'maxInactiveDays',
-                                e.target.value === '' ? null : Math.max(rule.minInactiveDays, Number(e.target.value) || 0)
-                              )
+                            value={rule.maxInactiveDays}
+                            onChange={(next) =>
+                              updateRuleField(rule.id, 'maxInactiveDays', next)
                             }
                           />
                         </label>
 
                         <label className="followup-field">
                           <span>Cooldown (days)</span>
-                          <input
-                            type="number"
+                          <FollowupNumericInput
                             min={1}
                             max={365}
+                            fallback={30}
                             value={rule.cooldownDays}
-                            onChange={(e) =>
-                              updateRuleField(
-                                rule.id,
-                                'cooldownDays',
-                                Math.max(1, Number(e.target.value) || 30)
-                              )
+                            onChange={(next) =>
+                              updateRuleField(rule.id, 'cooldownDays', next ?? 30)
                             }
                           />
                         </label>
@@ -878,7 +1023,7 @@ export const FollowupAutomationPage: React.FC<FollowupAutomationPageProps> = ({
                   onClick={() => setInspectorTab('matches')}
                 >
                   <Users size={15} />
-                  Matched Users{selectedRule ? ` (${matchedUsers.length})` : ''}
+                  Matched Users{selectedRule ? ` (${userSearch.trim() ? `${filteredMatches.length}/${matchedUsers.length}` : matchedUsers.length})` : ''}
                 </button>
                 <button
                   className={inspectorTab === 'history' ? 'active' : ''}

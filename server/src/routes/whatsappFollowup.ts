@@ -1,14 +1,17 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   executeWhatsappFollowupRule,
+  getWhatsappFollowupConfig,
   getWhatsappFollowupOverview,
   getWhatsappRuleMatches,
+  restoreDefaultWhatsappFollowupRules,
   runAllEnabledWhatsappFollowupRules,
   saveWhatsappFollowupConfig,
   sendSingleWhatsappFollowup,
   testWhatsappConnectionWithOverrides,
   type WhatsappFollowupRule,
 } from '../services/whatsappFollowupAutomation.js';
+import { resolveGapWhatsappConnection, uploadGapWhatsappMedia } from '../services/gapWhatsappClient.js';
 
 async function safe(reply: FastifyReply, fn: () => Promise<any>) {
   try {
@@ -69,6 +72,50 @@ export async function registerWhatsappFollowupRoutes(fastify: FastifyInstance) {
           rules: request.body?.rules,
         });
         return getWhatsappFollowupOverview(false);
+      })
+  );
+
+  fastify.post('/v1/whatsapp-followup/restore-defaults', async (_request, reply) =>
+    safe(reply, async () => {
+      await restoreDefaultWhatsappFollowupRules();
+      return getWhatsappFollowupOverview(false);
+    })
+  );
+
+  fastify.post(
+    '/v1/whatsapp-followup/upload-media',
+    { bodyLimit: 24 * 1024 * 1024 },
+    async (
+      request: FastifyRequest<{
+        Body: { fileName?: string; mimeType?: string; base64?: string };
+      }>,
+      reply
+    ) =>
+      safe(reply, async () => {
+        const base64Raw = String(request.body?.base64 || '').trim();
+        if (!base64Raw) {
+          const err: any = new Error('Missing base64 file content.');
+          err.statusCode = 400;
+          throw err;
+        }
+        const cleaned = base64Raw.includes(',') ? base64Raw.split(',').pop() || '' : base64Raw;
+        const buffer = Buffer.from(cleaned, 'base64');
+        if (!buffer.length) {
+          const err: any = new Error('Uploaded file is empty.');
+          err.statusCode = 400;
+          throw err;
+        }
+        const cfg = await getWhatsappFollowupConfig();
+        const conn = resolveGapWhatsappConnection({
+          apiUrl: cfg.gapApiUrl,
+          apiKey: cfg.gapApiKey,
+          waAccountId: cfg.waAccountId,
+        });
+        return uploadGapWhatsappMedia(conn, {
+          buffer,
+          fileName: String(request.body?.fileName || 'upload'),
+          mimeType: String(request.body?.mimeType || 'image/jpeg'),
+        });
       })
   );
 
