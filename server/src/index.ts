@@ -24,6 +24,7 @@ fastify.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, b
 });
 
 import { registerEmailRoutes } from './routes/email.js';
+import { isAuthorizedAdminToken } from './lib/adminSession.js';
 import { registerWebhookRoutes } from './routes/webhooks.js';
 import { registerApiRoutes } from './routes/api.js';
 import { registerTemplateRoutes } from './routes/templates.js';
@@ -67,7 +68,8 @@ await fastify.register(cors, {
 
 fastify.addHook('preHandler', async (request, reply) => {
   const url = request.url;
-  if (!url.startsWith('/v1/') || url.startsWith('/v1/auth/login') || url.startsWith('/v1/webhooks')) {
+  const isAdminQueueRoute = url.startsWith('/admin/queues');
+  if ((!url.startsWith('/v1/') && !isAdminQueueRoute) || url.startsWith('/v1/auth/login') || url.startsWith('/v1/webhooks')) {
     return;
   }
   if (url.startsWith('/v1/crm/events') && request.headers['x-product-event-key']) {
@@ -88,7 +90,7 @@ fastify.addHook('preHandler', async (request, reply) => {
   }
 
   // Dashboard session token or master API key
-  if (rawToken && ((adminToken && rawToken === adminToken) || (adminApiKey && rawToken === adminApiKey) || rawToken.length >= 8)) {
+  if (isAuthorizedAdminToken(rawToken)) {
     return;
   }
 
