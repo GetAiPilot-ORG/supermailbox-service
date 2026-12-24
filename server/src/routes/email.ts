@@ -17,27 +17,38 @@ const toTitle = (value: string) =>
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
+function sanitizeMailerConfig(cfg: ReturnType<typeof getMailerConfig>) {
+  return {
+    provider: cfg.provider,
+    zeptoUrl: cfg.zeptoUrl || 'https://api.zeptomail.in/v1.1/email',
+    zeptoApiKey: '',
+    smtpHost: cfg.smtpHost,
+    smtpPort: cfg.smtpPort,
+    smtpUser: cfg.smtpUser,
+    fromEmail: cfg.fromEmail || 'noreply@getaipilot.com',
+    hasZeptoKey: Boolean(cfg.zeptoApiKey && !cfg.zeptoApiKey.includes('placeholder')),
+  };
+}
+
 export async function registerEmailRoutes(fastify: FastifyInstance) {
   fastify.get('/v1/mailer/config', async (_request, reply) => {
     const cfg = getMailerConfig();
     return reply.send({
       success: true,
-      config: {
-        provider: cfg.provider,
-        zeptoUrl: cfg.zeptoUrl || 'https://api.zeptomail.in/v1.1/email',
-        zeptoApiKey: '',
-        smtpHost: cfg.smtpHost,
-        smtpPort: cfg.smtpPort,
-        smtpUser: cfg.smtpUser,
-        fromEmail: cfg.fromEmail || 'noreply@getaipilot.com',
-        hasZeptoKey: Boolean(cfg.zeptoApiKey && !cfg.zeptoApiKey.includes('placeholder'))
-      }
+      config: sanitizeMailerConfig(cfg),
     });
   });
 
   fastify.post('/v1/mailer/config', async (request: FastifyRequest<{ Body: any }>, reply: FastifyReply) => {
-    const updated = updateMailerConfig(request.body || {});
-    return reply.send({ success: true, config: updated });
+    const body = (request.body || {}) as Record<string, unknown>;
+    const allowed: Record<string, unknown> = {};
+    for (const key of ['provider', 'zeptoUrl', 'zeptoApiKey', 'smtpHost', 'smtpPort', 'smtpUser', 'smtpPass', 'fromEmail'] as const) {
+      if (body[key] !== undefined) {
+        allowed[key] = body[key];
+      }
+    }
+    const updated = updateMailerConfig(allowed);
+    return reply.send({ success: true, config: sanitizeMailerConfig(updated) });
   });
 
   // POST /v1/broadcast - Queued Campaign Send System (Step 2, 3, 4)
